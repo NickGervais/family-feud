@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 60">
+  <defs>
+    <radialGradient id="glow"><stop stop-color="#fff5ad" stop-opacity=".8"/><stop offset="1" stop-color="#fff5ad" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path d="M-10 34C15 24 31 39 60 29S98 31 130 25" fill="none" stroke="#183a1e" stroke-width="18" stroke-linecap="round"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M-5 25l24 17M0 39l23-18M10 19l21 24M20 42l22-22M30 18l19 25M42 43l18-25M53 18l21 24M64 42l19-25M75 16l21 27M87 41l20-23M98 17l22 24M108 42l17-19" stroke="#225b2a" stroke-width="6"/>
+    <path d="M-5 24l21 16M2 42l20-20M13 18l17 23M23 41l18-21M34 19l17 22M45 42l17-22M56 18l17 22M67 40l17-21M78 17l18 23M90 41l17-22M101 18l18 21M112 42l14-17" stroke="#39783a" stroke-width="3"/>
+    <path d="M-4 31C20 16 35 46 61 30S99 19 124 31" stroke="#14281c" stroke-width="2"/>
+  </g>
+  <g fill="url(#glow)"><circle cx="13" cy="29" r="14"/><circle cx="44" cy="34" r="13"/><circle cx="76" cy="23" r="13"/><circle cx="107" cy="27" r="14"/></g>
+  <g stroke="#e7e5bd" stroke-width=".8">
+    <ellipse cx="13" cy="29" rx="3.5" ry="6" fill="#ff5347" transform="rotate(-35 13 29)"/>
+    <ellipse cx="44" cy="34" rx="3.5" ry="6" fill="#ffd95c" transform="rotate(25 44 34)"/>
+    <ellipse cx="60" cy="30" rx="3.5" ry="6" fill="#78ef80" transform="rotate(20 60 30)"/>
+    <ellipse cx="76" cy="23" rx="3.5" ry="6" fill="#62dfff" transform="rotate(-25 76 23)"/>
+    <ellipse cx="107" cy="27" rx="3.5" ry="6" fill="#f65e68" transform="rotate(35 107 27)"/>
+  </g>
+</svg>

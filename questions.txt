@@ -1,0 +1,264 @@
+[
+  {
+    "question": "Name a name given to Jesus in the Christmas story.",
+    "answers": [
+      { "text": "Immanuel", "points": 34 },
+      { "text": "Savior", "points": 26 },
+      { "text": "Christ the Lord", "points": 22 },
+      { "text": "King of the Jews", "points": 14 }
+    ]
+  },
+  {
+    "question": "What would make Rudolph quit his job?",
+    "answers": [
+      { "text": "Santa never pays him", "points": 30 },
+      { "text": "The other reindeer bully him", "points": 25 },
+      { "text": "He's tired of working overtime", "points": 18 },
+      { "text": "Santa replaces him with a drone", "points": 12 },
+      { "text": "His nose gets a cease-and-desist", "points": 9 },
+      { "text": "He gets a better offer from Amazon", "points": 6 }
+    ]
+  },
+  {
+    "question": "Name something people do the day after Christmas.",
+    "answers": [
+      { "text": "Sleep / relax", "points": 39 },
+      { "text": "Shop / find sales", "points": 23 },
+      { "text": "Return gifts", "points": 14 },
+      { "text": "Eat", "points": 11 },
+      { "text": "Watch movies / TV", "points": 10 },
+      { "text": "Clean", "points": 7 },
+      { "text": "Play with new stuff", "points": 6 },
+      { "text": "Go for a walk", "points": 5 }
+    ]
+  },
+  {
+    "question": "Name something people do to hide gifts from curious kids.",
+    "answers": [
+      { "text": "Hide them in the closet", "points": 28 },
+      { "text": "Hide them in the trunk of the car", "points": 22 },
+      { "text": "Wrap them early", "points": 20 },
+      { "text": "Hide them at a relative's house", "points": 18 },
+      { "text": "Buy them at the last minute", "points": 12 }
+    ]
+  },
+  {
+    "question": "Aside from family, name someone else you'd buy a present for.",
+    "answers": [
+      { "text": "Friend", "points": 48 },
+      { "text": "Significant other", "points": 25 },
+      { "text": "Boss / coworker", "points": 18 },
+      { "text": "Pet", "points": 11 },
+      { "text": "Teacher", "points": 4 },
+      { "text": "Neighbor", "points": 3 }
+    ]
+  },
+  {
+    "question": "What is the worst gift you could give your significant other?",
+    "answers": [
+      { "text": "Socks", "points": 16 },
+      { "text": "Divorce", "points": 16 },
+      { "text": "Nothing", "points": 13 },
+      { "text": "Vacuum", "points": 11 },
+      { "text": "Disease", "points": 8 },
+      { "text": "Coal", "points": 7 },
+      { "text": "Gym membership", "points": 7 },
+      { "text": "Gift card", "points": 5 }
+    ]
+  },
+  {
+    "question": "Name a gift almost everyone regifts eventually.",
+    "answers": [
+      { "text": "Candles", "points": 26 },
+      { "text": "A sweater", "points": 24 },
+      { "text": "A mug", "points": 20 },
+      { "text": "Bath products", "points": 18 },
+      { "text": "A picture frame", "points": 12 }
+    ]
+  },
+  {
+    "question": "Santa shows up to your house and there is no chimney. How does he get in?",
+    "answers": [
+      { "text": "Front / back door", "points": 42 },
+      { "text": "Window", "points": 28 },
+      { "text": "Magic / teleportation", "points": 18 },
+      { "text": "Heater vent / air ducts", "points": 8 },
+      { "text": "Patio or sliding glass door", "points": 6 }
+    ]
+  },
+  {
+    "question": "Name something kids ask Santa for every year.",
+    "answers": [
+      { "text": "A video game or console", "points": 30 },
+      { "text": "A phone or tablet", "points": 24 },
+      { "text": "A specific toy trend", "points": 20 },
+      { "text": "A puppy", "points": 16 },
+      { "text": "Legos", "points": 10 }
+    ]
+  },
+  {
+    "question": "Name something families do together on Christmas Eve.",
+    "answers": [
+      { "text": "Open one gift early", "points": 32 },
+      { "text": "Attend a church service", "points": 24 },
+      { "text": "Watch a Christmas movie", "points": 19 },
+      { "text": "Leave cookies for Santa", "points": 15 },
+      { "text": "Read 'Twas the Night Before Christmas", "points": 10 }
+    ]
+  },
+  {
+    "question": "Name something you'd use as a Christmas tree if you didn't have one.",
+    "answers": [
+      { "text": "Houseplant", "points": 28 },
+      { "text": "Ladder with lights on it", "points": 22 },
+      { "text": "Pile of presents", "points": 18 },
+      { "text": "Broom", "points": 12 },
+      { "text": "Traffic cone", "points": 11 },
+      { "text": "Guy wearing green", "points": 9 }
+    ]
+  },
+  {
+    "question": "Name something the angels told the shepherds.",
+    "answers": [
+      { "text": "Do not be afraid", "points": 32 },
+      { "text": "Good news of great joy", "points": 26 },
+      { "text": "A Savior is born", "points": 24 },
+      { "text": "Glory to God", "points": 14 }
+    ]
+  },
+  {
+    "question": "Name something you should NEVER give your mother-in-law for Christmas.",
+    "answers": [
+      { "text": "Weight-loss membership", "points": 30 },
+      { "text": "Cleaning supplies", "points": 22 },
+      { "text": "Book about being a better mother-in-law", "points": 18 },
+      { "text": "DNA test", "points": 12 },
+      { "text": "Framed picture of your own mother", "points": 10 },
+      { "text": "Gift card with $5 on it", "points": 8 }
+    ]
+  },
+  {
+    "question": "Name something people say when they open a gift they don't love.",
+    "answers": [
+      { "text": "\"Oh, you shouldn't have\"", "points": 30 },
+      { "text": "\"This is so unique...\"", "points": 25 },
+      { "text": "\"I've always wanted this\"", "points": 20 },
+      { "text": "\"Wow!\"", "points": 15 },
+      { "text": "\"Thank you!\"", "points": 10 }
+    ]
+  },
+  {
+    "question": "Name something people drink at Christmas that they don't drink the rest of the year.",
+    "answers": [
+      { "text": "Eggnog", "points": 36 },
+      { "text": "Hot chocolate", "points": 22 },
+      { "text": "Mulled wine or cider", "points": 18 },
+      { "text": "Peppermint mocha", "points": 14 },
+      { "text": "Wassail", "points": 10 }
+    ]
+  },
+  {
+    "question": "Name a classic Christmas song everyone knows the words to.",
+    "answers": [
+      { "text": "Jingle Bells", "points": 30 },
+      { "text": "Silent Night", "points": 22 },
+      { "text": "Rudolph the Red-Nosed Reindeer", "points": 18 },
+      { "text": "All I Want for Christmas Is You", "points": 15 },
+      { "text": "Frosty the Snowman", "points": 10 },
+      { "text": "White Christmas", "points": 5 }
+    ]
+  },
+  {
+    "question": "Name a famous Christmas movie.",
+    "answers": [
+      { "text": "Home Alone", "points": 30 },
+      { "text": "Elf", "points": 25 },
+      { "text": "How the Grinch Stole Christmas", "points": 18 },
+      { "text": "It's A Wonderful Life", "points": 12 },
+      { "text": "A Christmas Story", "points": 10 },
+      { "text": "The Polar Express", "points": 5 }
+    ]
+  },
+  {
+    "question": "What would get Santa arrested?",
+    "answers": [
+      { "text": "Breaking and entering", "points": 25 },
+      { "text": "Stalking children", "points": 20 },
+      { "text": "Trespassing on rooftops", "points": 15 },
+      { "text": "Child labor (the elves)", "points": 12 },
+      { "text": "Drunk sleigh driving", "points": 10 },
+      { "text": "Peeping through windows", "points": 8 },
+      { "text": "Animal cruelty (overworking reindeer)", "points": 6 },
+      { "text": "Identity theft (using fake names)", "points": 4 }
+    ]
+  },
+  {
+    "question": "Name a Christmas song many people probably find irritating.",
+    "answers": [
+      { "text": "Jingle Bells", "points": 17 },
+      { "text": "All I Want for Christmas Is You", "points": 14 },
+      { "text": "Grandma Got Run Over by a Reindeer", "points": 11 },
+      { "text": "12 Days of Christmas", "points": 10 },
+      { "text": "Last Christmas", "points": 6 },
+      { "text": "Rudolph", "points": 5 },
+      { "text": "Hippopotamus", "points": 4 },
+      { "text": "Alvin and the Chipmunks", "points": 4 }
+    ]
+  },
+  {
+    "question": "What would you NEVER want to find in your Christmas stocking?",
+    "answers": [
+      { "text": "Coal", "points": 24 },
+      { "text": "Used tissue", "points": 18 },
+      { "text": "Live mouse", "points": 15 },
+      { "text": "Bill", "points": 12 },
+      { "text": "Someone else's underwear", "points": 11 },
+      { "text": "Turd", "points": 10 },
+      { "text": "Potato", "points": 10 }
+    ]
+  },
+  {
+    "question": "Name a flavor associated with Christmas.",
+    "answers": [
+      { "text": "Peppermint / Candy cane", "points": 42 },
+      { "text": "Gingerbread", "points": 25 },
+      { "text": "Cinnamon", "points": 15 },
+      { "text": "Eggnog", "points": 10 },
+      { "text": "Chocolate", "points": 8 }
+    ]
+  },
+  {
+    "question": "Name something people do to prepare for Christmas guests.",
+    "answers": [
+      { "text": "Deep clean the house", "points": 30 },
+      { "text": "Decorate", "points": 24 },
+      { "text": "Buy extra groceries", "points": 20 },
+      { "text": "Set up a guest bedroom", "points": 14 },
+      { "text": "Wrap the last-minute gifts", "points": 12 }
+    ]
+  },
+  {
+    "question": "Name something Santa would Google.",
+    "answers": [
+      { "text": "How to get down a chimney", "points": 24 },
+      { "text": "How to fit 10,000 presents in one sleigh", "points": 20 },
+      { "text": "How to lose weight fast", "points": 16 },
+      { "text": "Reindeer rental near me", "points": 12 },
+      { "text": "Best chiropractor near me", "points": 10 },
+      { "text": "How to avoid NORAD radar", "points": 8 },
+      { "text": "Can you get a DUI on a sleigh?", "points": 6 },
+      { "text": "How to make an elf work overtime", "points": 4 }
+    ]
+  },
+  {
+    "question": "Name something you might see in a Christmas parade.",
+    "answers": [
+      { "text": "Santa Claus", "points": 40 },
+      { "text": "Marching band", "points": 20 },
+      { "text": "Floats", "points": 18 },
+      { "text": "Elves", "points": 10 },
+      { "text": "Reindeer", "points": 7 },
+      { "text": "Giant balloons", "points": 5 }
+    ]
+  }
+]
