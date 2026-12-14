@@ -4,12 +4,17 @@ const path = require('node:path');
 const os = require('node:os');
 const crypto = require('node:crypto');
 const QRCode = require('qrcode');
+const fastMoney = require('./fast-money');
 
 const hostKey = crypto.randomBytes(9).toString('base64url');
 const clients = new Set();
 const files = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/host': ['index.html', 'text/html; charset=utf-8'],
+  '/fast-money': ['fast-money.html', 'text/html; charset=utf-8'],
+  '/fast-money/host': ['fast-money.html', 'text/html; charset=utf-8'],
+  '/fast-money.js': ['fast-money-client.js', 'text/javascript; charset=utf-8'],
+  '/fast-money.css': ['fast-money.css', 'text/css; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/style.css': ['style.css', 'text/css; charset=utf-8'],
   '/round-light.svg': ['round-light.svg', 'image/svg+xml'],
@@ -30,7 +35,8 @@ function validateRounds(rounds) {
 }
 
 const state = {
-  rounds: validateRounds(JSON.parse(fs.readFileSync(path.join(__dirname, 'questions.txt'), 'utf8'))),
+  view: 'main',
+  rounds: validateRounds(JSON.parse(fs.readFileSync(path.join(__dirname, 'questions', '2026-12-12.txt'), 'utf8'))),
   roundIndex: 0,
   revealed: [],
   strikes: 0,
@@ -38,14 +44,15 @@ const state = {
   teamNames: ['Team Holly', 'Team Jolly'],
   awarded: false,
   multiplier: 1,
-  fileName: 'Sample questions loaded',
+  fileName: '2026-12-12.txt',
   boardVersion: 0,
   soundId: 0,
   sound: null,
   soundAt: 0,
   strikeId: 0,
   strikeAt: 0,
-  strikeDisplayCount: 0
+  strikeDisplayCount: 0,
+  fastMoney: fastMoney.state
 };
 
 function roundPoints() {
@@ -55,6 +62,7 @@ function roundPoints() {
 function publicState() {
   const round = state.rounds[state.roundIndex];
   return {
+    view: state.view,
     roundIndex: state.roundIndex,
     boardVersion: state.boardVersion,
     soundId: state.soundId,
@@ -67,23 +75,25 @@ function publicState() {
     bank: roundPoints(),
     strikeId: state.strikeId,
     strikeAt: state.strikeAt,
-    strikeDisplayCount: state.strikeDisplayCount
+    strikeDisplayCount: state.strikeDisplayCount,
+    fastMoney: fastMoney.publicState()
   };
 }
 
 function sendState(client) {
   const data = client.host ? state : publicState();
-  client.response.write(`data: ${JSON.stringify({ ...data, strikeRemaining: Math.max(0, 2000 - (Date.now() - state.strikeAt)), soundRemaining: Math.max(0, 2000 - (Date.now() - state.soundAt)) })}\n\n`);
+  client.response.write(`data: ${JSON.stringify({ ...data, fastMoney: { ...data.fastMoney, timer: fastMoney.timerState(), soundRemaining: Math.max(0, 2000 - (Date.now() - fastMoney.state.soundAt)) }, strikeRemaining: Math.max(0, 2000 - (Date.now() - state.strikeAt)), soundRemaining: Math.max(0, 2000 - (Date.now() - state.soundAt)) })}\n\n`);
 }
 
 function broadcast() {
   for (const client of clients) sendState(client);
 }
 
-function hostAddresses() {
+function hostAddresses(game = '') {
   const interfaces = Object.entries(os.networkInterfaces()).sort(([first], [second]) => Number(second === 'en0') - Number(first === 'en0'));
   const addresses = interfaces.flatMap(([, entries]) => entries || []).filter(address => address.family === 'IPv4' && !address.internal).map(address => address.address);
-  return [...new Set(addresses)].map(address => `http://${address}:${server.address().port}/host?key=${hostKey}`);
+  const hostPath = game === 'fast-money' ? '/fast-money/host' : '/host';
+  return [...new Set(addresses)].map(address => `http://${address}:${server.address().port}${hostPath}?key=${hostKey}`);
 }
 
 function resetRound() {
@@ -102,9 +112,17 @@ function playSound(sound) {
 }
 
 function applyAction(action) {
+  if (typeof action.type === 'string' && action.type.startsWith('fast')) {
+    fastMoney.applyAction(action, broadcast);
+    return;
+  }
   const team = action.team;
   const validTeam = team === 0 || team === 1;
   switch (action.type) {
+    case 'setView':
+      if (!['main', 'fast-money'].includes(action.view)) throw new Error('Invalid game view.');
+      state.view = action.view;
+      break;
     case 'reveal':
       if (!Number.isInteger(action.index) || action.index < 0 || action.index >= state.rounds[state.roundIndex].answers.length) throw new Error('Invalid answer.');
       if (!state.revealed.includes(action.index)) {
@@ -126,6 +144,10 @@ function applyAction(action) {
       state.strikeAt = Date.now();
       state.strikeDisplayCount = state.strikes;
       playSound('wrong');
+      break;
+    case 'setStrikes':
+      if (!Number.isInteger(action.count) || action.count < 0 || action.count > 3) throw new Error('Invalid strike count.');
+      state.strikes = action.count;
       break;
     case 'singleStrike':
       state.strikeId++;
@@ -192,7 +214,7 @@ const server = http.createServer((request, response) => {
       response.writeHead(403).end('Invalid host link.');
       return;
     }
-    response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(hostAddresses()));
+    response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(hostAddresses(url.searchParams.get('game'))));
     return;
   }
   if (request.method === 'GET' && url.pathname === '/api/qr') {
@@ -201,7 +223,7 @@ const server = http.createServer((request, response) => {
       return;
     }
     const index = Number(url.searchParams.get('index'));
-    const address = Number.isInteger(index) && index >= 0 ? hostAddresses()[index] : undefined;
+    const address = Number.isInteger(index) && index >= 0 ? hostAddresses(url.searchParams.get('game'))[index] : undefined;
     if (!address) {
       response.writeHead(400).end('No network address available.');
       return;
@@ -247,5 +269,7 @@ server.listen(Number(process.env.PORT) || 0, '0.0.0.0', () => {
   const port = server.address().port;
   console.log(`TV board: http://localhost:${port}/#key=${hostKey}`);
   console.log(`Host on this laptop: http://localhost:${port}/host?key=${hostKey}`);
+  console.log(`Fast Money TV: http://localhost:${port}/fast-money#key=${hostKey}`);
+  console.log(`Fast Money host: http://localhost:${port}/fast-money/host?key=${hostKey}`);
   for (const address of hostAddresses()) console.log(`Host on your phone: ${address}`);
 });

@@ -1,0 +1,295 @@
+[
+  {
+    "question": "Name something people put on a snowman.",
+    "answers": [
+      { "text": "Carrot (nose)", "points": 46 },
+      { "text": "Scarf", "points": 22 },
+      { "text": "Hat", "points": 16 },
+      { "text": "Coal / Buttons", "points": 10 },
+      { "text": "Sticks (arms)", "points": 6 }
+    ]
+  },
+  {
+    "question": "Name a Christmas carol people sing while caroling.",
+    "answers": [
+      { "text": "Jingle Bells", "points": 38 },
+      { "text": "Silent Night", "points": 26 },
+      { "text": "We Wish You a Merry Christmas", "points": 18 },
+      { "text": "Deck the Halls", "points": 12 },
+      { "text": "Joy to the World", "points": 6 }
+    ]
+  },
+  {
+    "question": "Name something you might find inside a Christmas stocking.",
+    "answers": [
+      { "text": "Candy / Chocolate", "points": 38 },
+      { "text": "Socks", "points": 22 },
+      { "text": "Small toys / Games", "points": 18 },
+      { "text": "Gift cards / Money", "points": 12 },
+      { "text": "Fruit / Oranges", "points": 6 },
+      { "text": "Toothbrush", "points": 4 }
+    ]
+  },
+  {
+    "question": "Name something that often goes wrong during the holidays.",
+    "answers": [
+      { "text": "Flight delays / Bad traffic", "points": 34 },
+      { "text": "Burning dinner", "points": 26 },
+      { "text": "Forgetting a gift / Batteries", "points": 18 },
+      { "text": "Family arguments", "points": 12 },
+      { "text": "Lights breaking / Tangling", "points": 10 }
+    ]
+  },
+  {
+    "question": "Name one of Santa's reindeer (besides Rudolph).",
+    "answers": [
+      { "text": "Dasher", "points": 26 },
+      { "text": "Dancer", "points": 22 },
+      { "text": "Prancer", "points": 18 },
+      { "text": "Vixen", "points": 14 },
+      { "text": "Cupid", "points": 10 },
+      { "text": "Comet", "points": 6 },
+      { "text": "Blitzen", "points": 4 }
+    ]
+  },
+  {
+    "question": "Name something you might get in a White Elephant gift exchange.",
+    "answers": [
+      { "text": "Mug", "points": 30 },
+      { "text": "Candle", "points": 24 },
+      { "text": "Alcohol / Wine", "points": 20 },
+      { "text": "Blanket / Socks", "points": 14 },
+      { "text": "Gag gift", "points": 12 }
+    ]
+  },
+  {
+    "question": "Name a food or drink people leave out for Santa.",
+    "answers": [
+      { "text": "Cookies", "points": 52 },
+      { "text": "Milk", "points": 34 },
+      { "text": "Carrots (for the reindeer)", "points": 8 },
+      { "text": "Beer / Whiskey", "points": 4 },
+      { "text": "Brownies", "points": 2 }
+    ]
+  },
+  {
+    "question": "Name something people do on a snow day.",
+    "answers": [
+      { "text": "Sledding", "points": 34 },
+      { "text": "Drink hot chocolate", "points": 26 },
+      { "text": "Watch movies", "points": 18 },
+      { "text": "Build a snowman", "points": 14 },
+      { "text": "Shovel snow", "points": 8 }
+    ]
+  },
+  {
+    "question": "Name something people put on top of a Christmas tree.",
+    "answers": [
+      { "text": "Star", "points": 45 },
+      { "text": "Angel", "points": 40 },
+      { "text": "Ribbon / Bow", "points": 8 },
+      { "text": "Santa Claus", "points": 4 },
+      { "text": "Snowflake", "points": 3 }
+    ]
+  },
+  {
+    "question": "Name a game or activity families play together at Christmas.",
+    "answers": [
+      { "text": "Board games", "points": 36 },
+      { "text": "Card games", "points": 28 },
+      { "text": "Charades / Pictionary", "points": 18 },
+      { "text": "White Elephant / Gift exchange", "points": 12 },
+      { "text": "Puzzles", "points": 6 }
+    ]
+  },
+  {
+    "question": "Name a side dish commonly served at a holiday meal.",
+    "answers": [
+      { "text": "Mashed potatoes", "points": 38 },
+      { "text": "Stuffing / Dressing", "points": 24 },
+      { "text": "Green bean casserole", "points": 18 },
+      { "text": "Rolls / Bread", "points": 12 },
+      { "text": "Sweet potatoes / Yams", "points": 8 }
+    ]
+  },
+  {
+    "question": "Name something people do with a real Christmas tree after the holidays.",
+    "answers": [
+      { "text": "Put it on the curb / Trash", "points": 48 },
+      { "text": "Recycle / Mulch it", "points": 26 },
+      { "text": "Burn it", "points": 14 },
+      { "text": "Leave it up way too long", "points": 8 },
+      { "text": "Plant it / Feed to animals", "points": 4 }
+    ]
+  },
+  {
+    "question": "Name something Santa wears.",
+    "answers": [
+      { "text": "Red suit / Coat", "points": 40 },
+      { "text": "Red hat", "points": 28 },
+      { "text": "Black boots", "points": 14 },
+      { "text": "Black belt", "points": 10 },
+      { "text": "White gloves", "points": 5 },
+      { "text": "Glasses", "points": 3 }
+    ]
+  },
+  {
+    "question": "Name a gift mentioned in the song \"The Twelve Days of Christmas.\"",
+    "answers": [
+      { "text": "Partridge in a pear tree", "points": 38 },
+      { "text": "Five golden rings", "points": 34 },
+      { "text": "Turtle doves", "points": 12 },
+      { "text": "French hens", "points": 8 },
+      { "text": "Drummers drumming", "points": 4 },
+      { "text": "Swans a-swimming", "points": 4 }
+    ]
+  },
+  {
+    "question": "Name something people put on the outside of their house for Christmas.",
+    "answers": [
+      { "text": "Lights", "points": 58 },
+      { "text": "Wreath", "points": 22 },
+      { "text": "Inflatable decorations", "points": 12 },
+      { "text": "Nativity scene", "points": 5 },
+      { "text": "Candy canes", "points": 3 }
+    ]
+  },
+  {
+    "question": "Name something that gets messy on Christmas morning.",
+    "answers": [
+      { "text": "Living room floor (wrapping paper)", "points": 58 },
+      { "text": "Kitchen", "points": 22 },
+      { "text": "Kids' faces (chocolate/food)", "points": 12 },
+      { "text": "Pine needles under the tree", "points": 8 }
+    ]
+  },
+  {
+    "question": "Name a cold-weather beverage people enjoy during the holidays.",
+    "answers": [
+      { "text": "Hot chocolate / Cocoa", "points": 54 },
+      { "text": "Eggnog", "points": 22 },
+      { "text": "Apple cider", "points": 12 },
+      { "text": "Coffee / Latte", "points": 8 },
+      { "text": "Mulled wine / Toddy", "points": 4 }
+    ]
+  },
+  {
+    "question": "Name something Buddy the Elf puts on his spaghetti.",
+    "answers": [
+      { "text": "Maple syrup", "points": 48 },
+      { "text": "Candy / M&Ms", "points": 24 },
+      { "text": "Pop-Tarts", "points": 14 },
+      { "text": "Marshmallows", "points": 10 },
+      { "text": "Chocolate syrup", "points": 4 }
+    ]
+  },
+  {
+    "question": "Name something Santa might do if you are on the naughty list.",
+    "answers": [
+      { "text": "Leave coal", "points": 68 },
+      { "text": "Leave no presents", "points": 20 },
+      { "text": "Leave switches / sticks", "points": 6 },
+      { "text": "Send a warning letter", "points": 4 },
+      { "text": "Eat your cookies and leave", "points": 2 }
+    ]
+  },
+  {
+    "question": "Name a piece of winter clothing people wear to stay warm.",
+    "answers": [
+      { "text": "Coat / Jacket", "points": 36 },
+      { "text": "Hat / Beanie", "points": 24 },
+      { "text": "Gloves / Mittens", "points": 20 },
+      { "text": "Scarf", "points": 12 },
+      { "text": "Boots", "points": 8 }
+    ]
+  },
+  {
+    "question": "Name a popular main dish served at Christmas dinner.",
+    "answers": [
+      { "text": "Ham", "points": 42 },
+      { "text": "Turkey", "points": 35 },
+      { "text": "Roast beef / Prime rib", "points": 15 },
+      { "text": "Chicken", "points": 5 },
+      { "text": "Lasagna", "points": 3 }
+    ]
+  },
+  {
+    "question": "Name a reason a kid might cry when sitting on Santa's lap.",
+    "answers": [
+      { "text": "Scared of strangers / His beard", "points": 48 },
+      { "text": "Loud noise / Long line", "points": 22 },
+      { "text": "Tired / Needs a nap", "points": 16 },
+      { "text": "Doesn't want to leave parents", "points": 10 },
+      { "text": "Thinks he knows they were naughty", "points": 4 }
+    ]
+  },
+  {
+    "question": "Name something you need in order to wrap a Christmas present.",
+    "answers": [
+      { "text": "Wrapping paper", "points": 44 },
+      { "text": "Tape", "points": 32 },
+      { "text": "Scissors", "points": 14 },
+      { "text": "Ribbon / Bow", "points": 6 },
+      { "text": "Gift tag", "points": 4 }
+    ]
+  },
+  {
+    "question": "Name someone or something you would find at the North Pole.",
+    "answers": [
+      { "text": "Elves", "points": 42 },
+      { "text": "Santa Claus", "points": 26 },
+      { "text": "Reindeer", "points": 16 },
+      { "text": "Mrs. Claus", "points": 10 },
+      { "text": "Toy workshop", "points": 6 }
+    ]
+  },
+  {
+    "question": "Name something people take a picture of on Christmas.",
+    "answers": [
+      { "text": "Kids opening presents", "points": 36 },
+      { "text": "Family in matching pajamas", "points": 26 },
+      { "text": "The Christmas tree", "points": 18 },
+      { "text": "Christmas dinner / Food", "points": 12 },
+      { "text": "Pets in holiday outfits", "points": 8 }
+    ]
+  },
+  {
+    "question": "Name a dessert you might see at a Christmas party.",
+    "answers": [
+      { "text": "Sugar cookies", "points": 36 },
+      { "text": "Pie (Pumpkin / Pecan / Apple)", "points": 26 },
+      { "text": "Fudge / Brownies", "points": 18 },
+      { "text": "Yule log / Cake", "points": 12 },
+      { "text": "Fruitcake", "points": 8 }
+    ]
+  },
+  {
+    "question": "Name a New Year's resolution people make right after Christmas.",
+    "answers": [
+      { "text": "Lose weight / Exercise", "points": 52 },
+      { "text": "Save money", "points": 24 },
+      { "text": "Eat healthier", "points": 14 },
+      { "text": "Quit a bad habit", "points": 6 },
+      { "text": "Read more / Learn a skill", "points": 4 }
+    ]
+  },
+  {
+    "question": "Name something people build or make out of snow.",
+    "answers": [
+      { "text": "Snowman", "points": 64 },
+      { "text": "Snowball", "points": 16 },
+      { "text": "Snow fort / Igloo", "points": 12 },
+      { "text": "Snow angel", "points": 8 }
+    ]
+  },
+  {
+    "question": "Name a famous fictional Christmas character (other than Santa).",
+    "answers": [
+      { "text": "The Grinch", "points": 36 },
+      { "text": "Rudolph", "points": 28 },
+      { "text": "Frosty the Snowman", "points": 18 },
+      { "text": "Ebenezer Scrooge", "points": 10 },
+      { "text": "Buddy the Elf", "points": 8 }
+    ]
+  }
+]

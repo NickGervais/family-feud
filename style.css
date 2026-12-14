@@ -20,3 +20,11 @@ main{padding-bottom:35px}.controls-heading>div{display:flex;align-items:center;g
 .tv-actions{display:flex;align-items:center;pointer-events:auto}.sound-toggle[aria-pressed="false"]{color:#f3c8b9}.sound-toggle[aria-pressed="true"]{color:#ffeb9a;opacity:1}.answer.flipping-in{animation:board-flip .45s ease-out var(--flip-delay) both}@keyframes board-flip{from{opacity:0;transform:perspective(700px) rotateX(-90deg)}to{opacity:1;transform:perspective(700px) rotateX(0)}}@media(prefers-reduced-motion:reduce){.answer.flipping-in{animation:none}}
 .control-group .button-row{flex-wrap:wrap}
 [data-view="board"] .host-top{display:none}.host-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:38px}.host-top .host-question{max-width:none;min-width:0}.host-top .host-question p{margin:6px 0 0;overflow-wrap:anywhere}.host-top #strike{flex:none}
+.host-strike-actions{display:flex;flex:none;gap:8px}
+[data-view="board"] .strike-display,[data-view="board"] .bank{font-size:14px;letter-spacing:0}
+[data-view="board"] #strike-indicators{font-size:48px;line-height:1;letter-spacing:4px;color:#e66c64;white-space:nowrap}
+[data-view="board"] .bank strong{font-size:52px}
+.strike-mark{width:min(30%,400px,42vh)}
+@media(max-width:600px){.host-top{flex-wrap:wrap}.host-top .host-question{flex:1 1 100%}.host-strike-actions{margin-left:auto}[data-view="board"] .strike-display,[data-view="board"] .bank{font-size:11px;gap:6px}[data-view="board"] #strike-indicators{font-size:32px;letter-spacing:1px}[data-view="board"] .bank strong{font-size:36px}}
+.fast-money-nav{font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap}
+.sound-toggle{font-size:12px;font-weight:700;white-space:nowrap}

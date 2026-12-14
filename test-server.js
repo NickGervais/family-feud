@@ -5,6 +5,36 @@ const readline = require('node:readline');
 const path = require('node:path');
 const jsQR = require('jsqr');
 const { PNG } = require('pngjs');
+const fastMoney = require('./fast-money');
+
+test('Fast Money timer reveals, counts down, buzzes once, and cancels on reset', testContext => {
+  testContext.mock.timers.enable(['setTimeout']);
+  let now = 100000;
+  testContext.mock.method(Date, 'now', () => now);
+  let broadcasts = 0;
+  assert.throws(() => fastMoney.applyAction({ type: 'fastTimerStart' }));
+  assert.throws(() => fastMoney.applyAction({ type: 'fastTimerReveal', seconds: 15 }));
+  fastMoney.applyAction({ type: 'fastTimerReveal', seconds: 20 });
+  assert.equal(fastMoney.timerState().remainingMs, 20000);
+  fastMoney.applyAction({ type: 'fastTimerStart' }, () => broadcasts++);
+  assert.throws(() => fastMoney.applyAction({ type: 'fastTimerStart' }));
+  now += 19000;
+  testContext.mock.timers.tick(19000);
+  assert.equal(fastMoney.timerState().remainingMs, 1000);
+  assert.equal(broadcasts, 0);
+  now += 1000;
+  testContext.mock.timers.tick(1000);
+  assert.equal(fastMoney.timerState().remainingMs, 0);
+  assert.equal(fastMoney.state.sound, 'buzzer');
+  assert.equal(broadcasts, 1);
+  fastMoney.applyAction({ type: 'fastTimerReveal', seconds: 25 });
+  fastMoney.applyAction({ type: 'fastTimerStart' }, () => broadcasts++);
+  fastMoney.applyAction({ type: 'fastReset' });
+  now += 25000;
+  testContext.mock.timers.tick(25000);
+  assert.equal(broadcasts, 1);
+  assert.equal(fastMoney.timerState().visible, false);
+});
 
 test('host actions synchronize while unrevealed answers stay private', async testContext => {
   const server = spawn(process.execPath, [path.join(__dirname, 'server.js')], { env: { ...process.env, PORT: '0' }, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -44,14 +74,28 @@ test('host actions synchronize while unrevealed answers stay private', async tes
   }
 
   const initial = await snapshot();
+  assert.equal(initial.view, 'main');
+  assert.equal((await action({ type: 'setView', view: 'fast-money' }, false)).status, 403);
+  assert.equal((await action({ type: 'setView', view: 'invalid' })).status, 400);
+  assert.equal((await action({ type: 'setView', view: 'fast-money' })).status, 204);
+  assert.equal((await snapshot()).view, 'fast-money');
+  assert.equal((await snapshot(true)).view, 'fast-money');
+  assert.equal((await action({ type: 'setView', view: 'main' })).status, 204);
+  assert.equal((await snapshot()).view, 'main');
   assert.equal(initial.roundIndex, 0);
   assert.equal(initial.question, undefined);
   assert.ok(initial.answers.every(answer => answer === null));
-  const firstAnswer = (await snapshot(true)).rounds[0].answers[0];
+  const hostInitial = await snapshot(true);
+  assert.equal(hostInitial.fileName, '2026-12-12.txt');
+  assert.equal(hostInitial.rounds.length, 29);
+  assert.equal(hostInitial.rounds[0].question, 'Name something people put on a snowman.');
+  const firstAnswer = hostInitial.rounds[0].answers[0];
   assert.ok(firstAnswer.text);
   assert.equal((await action({ type: 'reveal', index: 0 }, false)).status, 403);
   assert.equal((await fetch(`${base}/questions.txt`)).status, 404);
   assert.equal((await fetch(`${base}/api/qr?index=0`)).status, 403);
+  assert.equal((await fetch(`${base}/api/host-info?game=fast-money`)).status, 403);
+  assert.equal((await fetch(`${base}/api/qr?game=fast-money&index=0`)).status, 403);
   const addresses = await (await fetch(`${base}/api/host-info`, { headers: { 'X-Host-Key': key } })).json();
   if (addresses.length) {
     const qrResponse = await fetch(`${base}/api/qr?index=0`, { headers: { 'X-Host-Key': key } });
@@ -59,6 +103,14 @@ test('host actions synchronize while unrevealed answers stay private', async tes
     const image = PNG.sync.read(Buffer.from(await qrResponse.arrayBuffer()));
     const decoded = jsQR(new Uint8ClampedArray(image.data), image.width, image.height);
     assert.equal(decoded.data, addresses[0]);
+    const fastAddresses = await (await fetch(`${base}/api/host-info?game=fast-money`, { headers: { 'X-Host-Key': key } })).json();
+    const fastUrl = new URL(fastAddresses[0]);
+    assert.equal(fastUrl.pathname, '/fast-money/host');
+    assert.equal(fastUrl.searchParams.get('key'), key);
+    const fastQrResponse = await fetch(`${base}/api/qr?game=fast-money&index=0`, { headers: { 'X-Host-Key': key } });
+    assert.equal(fastQrResponse.status, 200);
+    const fastImage = PNG.sync.read(Buffer.from(await fastQrResponse.arrayBuffer()));
+    assert.equal(jsQR(new Uint8ClampedArray(fastImage.data), fastImage.width, fastImage.height).data, fastAddresses[0]);
   }
 
   assert.equal((await action({ type: 'reveal', index: 0 })).status, 204);
@@ -100,6 +152,20 @@ test('host actions synchronize while unrevealed answers stay private', async tes
   }
   assert.equal((await action({ type: 'sound', sound: 'invalid' })).status, 400);
 
+  const beforeCorrection = await snapshot();
+  assert.equal((await action({ type: 'setStrikes', count: 1 }, false)).status, 403);
+  for (const count of [0, 3, 1, 2]) {
+    assert.equal((await action({ type: 'setStrikes', count })).status, 204);
+    const corrected = await snapshot();
+    assert.equal(corrected.strikes, count);
+    assert.equal(corrected.strikeId, beforeCorrection.strikeId);
+    assert.equal(corrected.soundId, beforeCorrection.soundId);
+  }
+  for (const count of [-1, 4, 1.5, '2', null]) {
+    assert.equal((await action({ type: 'setStrikes', count })).status, 400);
+  }
+  assert.equal((await snapshot()).strikes, 2);
+
   assert.equal((await action({ type: 'round', index: 1 })).status, 204);
   const next = await snapshot(true);
   const nextBoard = await snapshot();
@@ -116,4 +182,86 @@ test('host actions synchronize while unrevealed answers stay private', async tes
   assert.equal((await action({ type: 'reveal', index: 7 })).status, 204);
   assert.equal((await snapshot()).answers[7].text, 'Answer 8');
   assert.equal((await action({ type: 'load', rounds: [{ question: 'Too many?', answers: [...answers, { text: 'Extra', points: 1 }] }] })).status, 400);
+
+  const fastHost = (await snapshot(true)).fastMoney;
+  assert.equal(fastHost.questions.length, 5);
+  assert.equal(fastHost.roundTitle, 'Movies & Music');
+  assert.equal((await snapshot()).fastMoney.questions, undefined);
+  assert.equal((await action({ type: 'fastSetText', player: 0, index: 0, text: 'My answer' }, false)).status, 403);
+  assert.equal((await action({ type: 'fastSetText', player: 0, index: 0, text: 'My answer' })).status, 204);
+  assert.equal((await action({ type: 'fastSetPoints', player: 0, index: 0, points: 35 })).status, 204);
+  assert.deepEqual((await snapshot()).fastMoney.players[0][0], { text: null, points: null });
+  assert.equal((await action({ type: 'fastRevealPoints', player: 0, index: 0 })).status, 400);
+  assert.equal((await action({ type: 'fastRevealAnswer', player: 0, index: 0 })).status, 204);
+  let fastBoard = (await snapshot()).fastMoney;
+  assert.deepEqual(fastBoard.players[0][0], { text: 'My answer', points: null });
+  assert.equal(fastBoard.sound, 'review');
+  assert.ok(fastBoard.soundRemaining > 0);
+  assert.equal(fastBoard.total, 0);
+  assert.equal((await action({ type: 'fastRevealPoints', player: 0, index: 0 })).status, 204);
+  fastBoard = (await snapshot()).fastMoney;
+  assert.equal(fastBoard.players[0][0].points, 35);
+  assert.equal(fastBoard.total, 35);
+  assert.equal(fastBoard.sound, 'correct');
+  assert.equal((await action({ type: 'fastSetPlayerOneHidden', hidden: true }, false)).status, 403);
+  assert.equal((await action({ type: 'fastSetPlayerOneHidden', hidden: 'yes' })).status, 400);
+  assert.equal((await action({ type: 'fastSetPlayerOneHidden', hidden: true })).status, 204);
+  fastBoard = (await snapshot()).fastMoney;
+  assert.equal(fastBoard.playerOneHidden, true);
+  assert.deepEqual(fastBoard.players[0][0], { text: null, points: null });
+  assert.equal(fastBoard.total, 35);
+  assert.equal((await snapshot(true)).fastMoney.players[0][0].text, 'My answer');
+  assert.equal((await action({ type: 'fastSetPlayerOneHidden', hidden: false })).status, 204);
+  assert.deepEqual((await snapshot()).fastMoney.players[0][0], { text: 'My answer', points: 35 });
+  assert.equal((await action({ type: 'fastRevealPoints', player: 0, index: 0 })).status, 400);
+  assert.equal((await action({ type: 'fastSetText', player: 1, index: 0, text: 'Another answer' })).status, 204);
+  assert.equal((await action({ type: 'fastSetPoints', player: 1, index: 0, points: 99 })).status, 400);
+  assert.equal((await action({ type: 'fastRevealAnswer', player: 1, index: 0 })).status, 204);
+  assert.equal((await action({ type: 'fastRevealPoints', player: 1, index: 0 })).status, 204);
+  fastBoard = (await snapshot()).fastMoney;
+  assert.equal(fastBoard.players[1][0].points, 0);
+  assert.equal(fastBoard.total, 35);
+  assert.equal(fastBoard.sound, 'wrong');
+  assert.equal((await action({ type: 'fastReset' })).status, 204);
+  assert.equal((await snapshot()).fastMoney.roundCount, 3);
+  assert.equal((await action({ type: 'fastRound', index: 1 }, false)).status, 403);
+  assert.equal((await action({ type: 'fastRound', index: 3 })).status, 400);
+  assert.equal((await action({ type: 'fastSetText', player: 0, index: 0, text: 'First round' })).status, 204);
+  assert.equal((await action({ type: 'fastSetPlayerOneHidden', hidden: true })).status, 204);
+  assert.equal((await action({ type: 'fastRound', index: 1 })).status, 204);
+  assert.equal((await snapshot()).fastMoney.roundIndex, 1);
+  assert.equal((await snapshot()).fastMoney.playerOneHidden, false);
+  assert.equal((await snapshot(true)).fastMoney.questions[0].question, 'Name a gift people often re-gift.');
+  assert.equal((await snapshot(true)).fastMoney.roundTitle, 'Gifts & Parties');
+  assert.equal((await snapshot(true)).fastMoney.players[0][0].text, '');
+  assert.equal((await action({ type: 'fastSetText', roundIndex: 0, player: 0, index: 0, text: 'Stale' })).status, 400);
+  assert.equal((await action({ type: 'fastSetText', player: 0, index: 0, text: 'Second round' })).status, 204);
+  assert.equal((await action({ type: 'fastRound', index: 0 })).status, 204);
+  assert.equal((await snapshot(true)).fastMoney.players[0][0].text, 'First round');
+  assert.equal((await snapshot()).fastMoney.playerOneHidden, true);
+  assert.equal((await action({ type: 'fastReset' })).status, 204);
+  assert.equal((await snapshot()).fastMoney.playerOneHidden, false);
+  assert.equal((await action({ type: 'fastRound', index: 1 })).status, 204);
+  assert.equal((await snapshot(true)).fastMoney.players[0][0].text, 'Second round');
+  assert.equal((await action({ type: 'fastReset' })).status, 204);
+  assert.equal((await action({ type: 'fastRound', index: 2 })).status, 204);
+  assert.equal((await snapshot(true)).fastMoney.roundTitle, 'Quick Associations');
+  assert.equal((await snapshot(true)).fastMoney.questions[0].question, 'Name a color associated with Christmas.');
+  assert.equal((await action({ type: 'fastRound', index: 0 })).status, 204);
+  assert.equal((await snapshot()).fastMoney.total, 0);
+  assert.deepEqual((await snapshot()).fastMoney.players[0][0], { text: null, points: null });
+  assert.equal((await action({ type: 'fastTimerReveal', seconds: 20 }, false)).status, 403);
+  assert.equal((await action({ type: 'fastPlayIntro' }, false)).status, 403);
+  const previousSoundId = (await snapshot()).fastMoney.soundId;
+  assert.equal((await action({ type: 'fastPlayIntro' })).status, 204);
+  assert.equal((await snapshot()).fastMoney.sound, 'intro');
+  assert.equal((await snapshot()).fastMoney.soundId, previousSoundId + 1);
+  assert.equal((await action({ type: 'fastTimerReveal', seconds: 25 })).status, 204);
+  assert.equal((await snapshot()).fastMoney.timer.remainingMs, 25000);
+  assert.equal((await snapshot(true)).fastMoney.timer.duration, 25);
+  assert.equal((await action({ type: 'fastTimerStart' })).status, 204);
+  const timer = (await snapshot()).fastMoney.timer;
+  assert.equal(timer.running, true);
+  assert.ok(timer.remainingMs > 0 && timer.remainingMs <= 25000);
+  assert.equal((await action({ type: 'fastReset' })).status, 204);
 });

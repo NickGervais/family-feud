@@ -1,13 +1,14 @@
 const byId = id => document.getElementById(id);
 const isHost = document.documentElement.dataset.view === 'host';
 const hostKey = new URLSearchParams(isHost ? location.search : location.hash.slice(1)).get('key') || '';
+document.getElementById('tv-fast-money').href = `/fast-money#key=${encodeURIComponent(hostKey)}`;
 let state;
 let lastStrikeId = 0;
 let strikeTimer;
 let actionQueue = Promise.resolve();
 let lastBoardVersion = null;
 let lastSoundId = null;
-let soundEnabled = false;
+let soundEnabled = true;
 let soundRequestId = 0;
 let soundContext;
 let flipBuffer;
@@ -22,14 +23,14 @@ const soundFiles = {
 const audio = isHost ? null : new Audio();
 
 async function playFlipSound() {
-  if (!soundEnabled || !soundContext) return;
+  if (!soundEnabled) return;
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!soundContext && AudioContext) soundContext = new AudioContext();
+  if (!soundContext) return;
   if (soundContext.state !== 'running') {
-    try {
-      await soundContext.resume();
-    } catch (error) {
-      return;
-    }
-    if (!soundEnabled || soundContext.state !== 'running') return;
+    soundContext.resume().catch(() => {});
+    byId('toggle-sound').hidden = false;
+    return;
   }
   if (!flipBuffer) {
     flipBuffer = soundContext.createBuffer(1, Math.ceil(soundContext.sampleRate * 0.09), soundContext.sampleRate);
@@ -160,6 +161,7 @@ function render() {
   byId('award-two').disabled = state.awarded || bank === 0;
   byId('multiplier').disabled = state.awarded;
   document.querySelector(`input[name="multiplier"][value="${state.multiplier}"]`).checked = true;
+  document.querySelector(`input[name="strike-count"][value="${state.strikes}"]`).checked = true;
   byId('file-name').textContent = state.fileName;
 }
 
@@ -173,11 +175,18 @@ function setConnected(connected) {
 }
 
 if (isHost) {
+  byId('fast-money-link').href = `/fast-money/host?key=${encodeURIComponent(hostKey)}`;
+  byId('fast-money-link').addEventListener('click', async event => {
+    event.preventDefault();
+    const destination = event.currentTarget.href;
+    if (await send({ type: 'setView', view: 'fast-money' })) location.href = destination;
+  });
   byId('previous').addEventListener('click', () => send({ type: 'round', index: state.roundIndex - 1 }));
   byId('next').addEventListener('click', () => send({ type: 'round', index: state.roundIndex + 1 }));
   byId('reset-round').addEventListener('click', () => send({ type: 'reset' }));
   byId('strike').addEventListener('click', () => send({ type: 'strike' }));
   byId('single-strike').addEventListener('click', () => send({ type: 'singleStrike' }));
+  document.querySelectorAll('input[name="strike-count"]').forEach(input => input.addEventListener('change', () => send({ type: 'setStrikes', count: Number(input.value) })));
   document.querySelectorAll('[data-sound]').forEach(button => button.addEventListener('click', () => send({ type: 'sound', sound: button.dataset.sound })));
   document.querySelectorAll('[data-score]').forEach(button => button.addEventListener('click', () => send({ type: 'adjustScore', team: Number(button.dataset.score), change: Number(button.dataset.change) })));
   document.querySelectorAll('.score-set').forEach(form => form.addEventListener('submit', async event => {
@@ -226,20 +235,17 @@ if (isHost) {
 }
 
 if (!isHost) {
+  byId('tv-fast-money').hidden = !hostKey;
+  byId('tv-fast-money').addEventListener('click', event => {
+    event.preventDefault();
+    send({ type: 'setView', view: 'fast-money' });
+  });
+}
+
+if (!isHost) {
   const toggle = byId('toggle-sound');
-  function updateSoundButton() {
-    toggle.setAttribute('aria-pressed', String(soundEnabled));
-    toggle.title = soundEnabled ? 'Mute TV sound' : 'Enable TV sound';
-    toggle.setAttribute('aria-label', toggle.title);
-  }
   toggle.addEventListener('click', async () => {
     const requestId = ++soundRequestId;
-    if (soundEnabled) {
-      audio.pause();
-      soundEnabled = false;
-      updateSoundButton();
-      return;
-    }
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     if (AudioContext) {
       if (!soundContext) soundContext = new AudioContext();
@@ -249,8 +255,8 @@ if (!isHost) {
     try {
       await audio.play();
       if (requestId === soundRequestId) {
-        soundEnabled = true;
-        updateSoundButton();
+        audio.pause();
+        toggle.hidden = true;
         if (!hasEnabledSound && state && state.answers.every(answer => !answer) && state.strikes === 0) {
           lastBoardVersion = null;
           render();
@@ -259,8 +265,7 @@ if (!isHost) {
       }
     } catch (error) {
       if (requestId === soundRequestId) {
-        toggle.title = 'Sound unavailable. Check your internet connection and try again.';
-        toggle.setAttribute('aria-label', toggle.title);
+        toggle.title = 'Sound unavailable. Check your browser and internet connection.';
       }
     }
   });
@@ -335,18 +340,21 @@ if (location.protocol === 'file:') {
   const events = new EventSource(eventsUrl);
   events.onmessage = event => {
     state = JSON.parse(event.data);
+    if (!isHost && state.view === 'fast-money') {
+      location.replace(`/fast-money#key=${encodeURIComponent(hostKey)}`);
+      return;
+    }
     setConnected(true);
     render();
     if (!isHost && soundEnabled && lastSoundId !== null && state.soundId !== lastSoundId && state.soundRemaining > 0 && soundFiles[state.sound]) {
       const requestId = ++soundRequestId;
       audio.pause();
       audio.src = soundFiles[state.sound];
-      audio.play().catch(() => {
+      audio.play().then(() => {
+        if (requestId === soundRequestId) byId('toggle-sound').hidden = true;
+      }).catch(() => {
         if (requestId !== soundRequestId) return;
-        soundEnabled = false;
-        byId('toggle-sound').setAttribute('aria-pressed', 'false');
-        byId('toggle-sound').title = 'Sound unavailable. Check your internet connection and try again.';
-        byId('toggle-sound').setAttribute('aria-label', byId('toggle-sound').title);
+        byId('toggle-sound').hidden = false;
       });
     }
     lastSoundId = state.soundId;

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102e28">
+  <title>Fast Money | Christmas Family Feud</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&display=swap" rel="stylesheet">
+  <script>document.documentElement.dataset.view = location.pathname.endsWith('/host') ? 'host' : 'board';</script>
+  <link rel="stylesheet" href="/fast-money.css">
+  <script src="/fast-money.js" defer></script>
+</head>
+<body>
+  <div id="connection-status" class="connection-status" role="status">Connecting to game...</div>
+  <main class="fast-app">
+    <header class="topbar">
+      <div><span class="eyebrow">CHRISTMAS FAMILY FEUD</span><h1>Fast Money <span>✦</span></h1></div>
+      <nav class="top-actions" aria-label="Game navigation">
+        <a id="main-link" href="/host">Main game</a>
+        <a id="tv-link" href="/fast-money" target="_blank" rel="noopener">Open TV board ↗</a>
+        <button id="show-qr" type="button" title="Connect host phone" aria-label="Connect host phone" hidden>&#9638;</button>
+        <button id="sound-toggle" type="button" title="Enable TV sound" aria-label="Enable TV sound" hidden>&#9835; Enable sound</button>
+        <button id="fullscreen" type="button" title="Toggle fullscreen" aria-label="Toggle fullscreen">&#9974;</button>
+      </nav>
+    </header>
+    <section class="tv-view" aria-label="Fast Money board">
+      <div class="board-frame">
+        <div class="board-heading"><span>FAST MONEY</span><div id="tv-timer" class="tv-timer" hidden><span>TIME</span><strong id="tv-timer-value">20</strong></div><span class="board-stars" aria-hidden="true">✦ &nbsp; ✦ &nbsp; ✦</span></div>
+        <div class="board-columns"><span>PLAYER ONE</span><span>PLAYER TWO</span></div>
+        <div id="tv-rows" class="tv-rows"></div>
+        <div class="total-row"><span>TOTAL</span><strong id="tv-total">0</strong><span class="total-goal">/ 200</span></div>
+      </div>
+    </section>
+    <section class="host-view" aria-label="Fast Money host controls">
+      <div class="host-heading"><div><span class="eyebrow">HOST CONTROLS</span><h2>Fast Money round</h2></div><div class="host-total"><span>REVEALED TOTAL</span><strong id="host-total">0</strong><span>/ 200</span></div></div>
+      <div class="round-controls" role="group" aria-label="Fast Money round"><span id="round-position" class="eyebrow"></span><button id="previous-round" type="button">&#8592; Previous</button><button id="next-round" type="button">Next &#8594;</button></div>
+      <div id="players" class="players"></div>
+      <div class="host-footer"><button id="reset" class="reset-button" type="button">Reset Fast Money</button></div>
+    </section>
+  </main>
+  <dialog id="qr-dialog" class="qr-dialog"><div class="qr-heading"><h2>Connect host phone</h2><button id="close-qr" type="button" aria-label="Close" title="Close">&#215;</button></div><img id="qr-image" alt="QR code for Fast Money host controls" hidden><label id="qr-network-label" hidden>Network address <select id="qr-network"></select></label><p id="qr-message">Scan with your phone on the same Wi-Fi.</p><a id="qr-link"></a></dialog>
+</body>
+</html>

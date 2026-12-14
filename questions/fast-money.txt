@@ -1,0 +1,32 @@
+[
+    {
+        "title": "Movies & Music",
+        "questions": [
+            { "question": "Name a word that often appears in Christmas song titles.", "answers": [{ "text": "Christmas", "points": 35 }, { "text": "Snow", "points": 22 }, { "text": "Bells", "points": 18 }, { "text": "Santa", "points": 15 }, { "text": "Night", "points": 10 }] },
+            { "question": "Name an instrument you hear in Christmas music.", "answers": [{ "text": "Bells / Sleigh bells", "points": 48 }, { "text": "Piano", "points": 22 }, { "text": "Drums", "points": 14 }, { "text": "Trumpet / Brass", "points": 10 }, { "text": "Choir / Vocals", "points": 6 }] },
+            { "question": "Name a Christmas movie featuring Santa Claus.", "answers": [{ "text": "The Santa Clause", "points": 40 }, { "text": "Elf", "points": 26 }, { "text": "Miracle on 34th Street", "points": 18 }, { "text": "The Polar Express", "points": 10 }, { "text": "Arthur Christmas", "points": 6 }] },
+            { "question": "Name a singer famous for Christmas albums.", "answers": [{ "text": "Mariah Carey", "points": 42 }, { "text": "Michael Bublé", "points": 28 }, { "text": "Bing Crosby", "points": 16 }, { "text": "Nat King Cole", "points": 8 }, { "text": "Frank Sinatra", "points": 6 }] },
+            { "question": "Name something Kevin McCallister uses as a booby trap in Home Alone.", "answers": [{ "text": "Paint cans", "points": 36 }, { "text": "Ornaments", "points": 24 }, { "text": "Blowtorch", "points": 18 }, { "text": "Tarantula", "points": 12 }, { "text": "Hot doorknob", "points": 10 }] }
+        ]
+    },
+    {
+        "title": "Gifts & Parties",
+        "questions": [
+            { "question": "Name a gift people often re-gift.", "answers": [{ "text": "Candles", "points": 34 }, { "text": "Fruitcake / Food", "points": 26 }, { "text": "Mug", "points": 18 }, { "text": "Sweater / Clothing", "points": 12 }, { "text": "Lotion / Perfume", "points": 10 }] },
+            { "question": "Name something that gets tangled at Christmas.", "answers": [{ "text": "Christmas lights", "points": 65 }, { "text": "Ribbon / Garland", "points": 18 }, { "text": "Tinsel", "points": 10 }, { "text": "Extension cords", "points": 7 }] },
+            { "question": "Name something people wear to an Ugly Christmas Sweater party.", "answers": [{ "text": "Ugly sweater", "points": 56 }, { "text": "Santa hat", "points": 20 }, { "text": "Reindeer antlers", "points": 12 }, { "text": "Light-up necklace", "points": 8 }, { "text": "Holiday socks", "points": 4 }] },
+            { "question": "Name a scent associated with Christmas.", "answers": [{ "text": "Pine / Christmas tree", "points": 42 }, { "text": "Cinnamon", "points": 24 }, { "text": "Peppermint", "points": 18 }, { "text": "Gingerbread", "points": 10 }, { "text": "Vanilla / Sugar cookie", "points": 6 }] },
+            { "question": "Name a gift kids ask Santa for.", "answers": [{ "text": "Video games / Console", "points": 34 }, { "text": "Bike / Scooter", "points": 24 }, { "text": "Dolls / Action figures", "points": 20 }, { "text": "Legos", "points": 14 }, { "text": "Puppy / Pet", "points": 8 }] }
+        ]
+    },
+    {
+        "title": "Quick Associations",
+        "questions": [
+            { "question": "Name a color associated with Christmas.", "answers": [{ "text": "Red", "points": 50 }, { "text": "Green", "points": 35 }, { "text": "White", "points": 8 }, { "text": "Gold / Silver", "points": 7 }] },
+            { "question": "Name a plant or greenery used in Christmas decorating.", "answers": [{ "text": "Pine / Fir tree", "points": 46 }, { "text": "Poinsettia", "points": 24 }, { "text": "Mistletoe", "points": 18 }, { "text": "Holly", "points": 12 }] },
+            { "question": "Name something people hang on a Christmas tree.", "answers": [{ "text": "Ornaments", "points": 58 }, { "text": "Lights", "points": 22 }, { "text": "Tinsel / Garland", "points": 10 }, { "text": "Candy canes", "points": 6 }, { "text": "Popcorn string", "points": 4 }] },
+            { "question": "Name a sound you hear on Christmas morning.", "answers": [{ "text": "Ripping wrapping paper", "points": 44 }, { "text": "Kids screaming / Laughing", "points": 28 }, { "text": "Christmas music", "points": 14 }, { "text": "Coffee maker / Cooking", "points": 8 }, { "text": "Camera clicking", "points": 6 }] },
+            { "question": "Name a shape of a Christmas cookie.", "answers": [{ "text": "Christmas tree", "points": 34 }, { "text": "Star", "points": 24 }, { "text": "Gingerbread man", "points": 20 }, { "text": "Snowman", "points": 12 }, { "text": "Bell / Candy cane", "points": 10 }] }
+        ]
+    }
+]
