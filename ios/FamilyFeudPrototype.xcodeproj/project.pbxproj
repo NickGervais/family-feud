@@ -41,7 +41,7 @@
 		1F6486382CACAFEB0462BDCD /* app.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = app.js; sourceTree = "<group>"; };
 		24A7F110EF36B583061EC780 /* GameBridgeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameBridgeTests.swift; sourceTree = "<group>"; };
 		27D0922D08F8097EB33D81F8 /* style.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = style.css; sourceTree = "<group>"; };
-		3D6FB89E5711E9EBEAA804CF /* FamilyFeudPrototype.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = FamilyFeudPrototype.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3D6FB89E5711E9EBEAA804CF /* FamilyFeudPrototype.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FamilyFeudPrototype.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4361D0705F86C7C919F53546 /* fast-money-client.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "fast-money-client.js"; sourceTree = "<group>"; };
 		4497201ACF6F1F79AD020814 /* bridge.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = bridge.js; sourceTree = "<group>"; };
 		5959E8D2C45C5D3E2B444C42 /* garland-vertical.svg */ = {isa = PBXFileReference; path = "garland-vertical.svg"; sourceTree = "<group>"; };
@@ -172,8 +172,6 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1600;
-				TargetAttributes = {
-				};
 			};
 			buildConfigurationList = 26B02ED14B6D0ABB02176DE2 /* Build configuration list for PBXProject "FamilyFeudPrototype" */;
 			developmentRegion = en;
@@ -388,6 +386,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = 72T7TX7X8R;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = FamilyFeudPrototype/Info.plist;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -424,6 +423,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = 72T7TX7X8R;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = FamilyFeudPrototype/Info.plist;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
