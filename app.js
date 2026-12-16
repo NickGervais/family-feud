@@ -14,13 +14,26 @@ let soundContext;
 let flipBuffer;
 let hasEnabledSound = false;
 const soundFiles = {
-  correct: 'https://www.realmofdarkness.net/audio/sfx/gs/familyfeud/correct.mp3',
-  wrong: 'https://www.realmofdarkness.net/audio/sfx/gs/familyfeud/wrong.mp3',
-  intro: 'https://www.realmofdarkness.net/audio/sfx/gs/familyfeud/intro.mp3',
-  review: 'https://www.realmofdarkness.net/audio/sfx/gs/familyfeud/review.mp3',
-  'round-win': 'https://www.realmofdarkness.net/audio/sfx/gs/familyfeud/round-win.mp3'
+  correct: '/audio/correct.mp3',
+  wrong: '/audio/wrong.mp3',
+  intro: '/audio/intro.mp3',
+  review: '/audio/review.mp3',
+  'round-win': '/audio/round-win.mp3'
 };
-const audio = isHost ? null : new Audio();
+const audioBySound = isHost ? {} : Object.fromEntries(Object.entries(soundFiles).map(([name, url]) => {
+  const track = new Audio(url);
+  track.preload = 'auto';
+  track.load();
+  return [name, track];
+}));
+let audio = null;
+
+function playAudio(name) {
+  if (audio) audio.pause();
+  audio = audioBySound[name];
+  audio.currentTime = 0;
+  return audio.play();
+}
 
 async function playFlipSound() {
   if (!soundEnabled) return;
@@ -251,9 +264,8 @@ if (!isHost) {
       if (!soundContext) soundContext = new AudioContext();
       soundContext.resume().catch(() => {});
     }
-    audio.src = soundFiles.correct;
     try {
-      await audio.play();
+      await playAudio('correct');
       if (requestId === soundRequestId) {
         audio.pause();
         toggle.hidden = true;
@@ -348,9 +360,7 @@ if (location.protocol === 'file:') {
     render();
     if (!isHost && soundEnabled && lastSoundId !== null && state.soundId !== lastSoundId && state.soundRemaining > 0 && soundFiles[state.sound]) {
       const requestId = ++soundRequestId;
-      audio.pause();
-      audio.src = soundFiles[state.sound];
-      audio.play().then(() => {
+      playAudio(state.sound).then(() => {
         if (requestId === soundRequestId) byId('toggle-sound').hidden = true;
       }).catch(() => {
         if (requestId !== soundRequestId) return;

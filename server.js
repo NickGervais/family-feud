@@ -18,6 +18,11 @@ const files = {
   '/fast-money.css': ['fast-money.css', 'text/css; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/style.css': ['style.css', 'text/css; charset=utf-8'],
+  '/audio/correct.mp3': ['audio/correct.mp3', 'audio/mpeg'],
+  '/audio/wrong.mp3': ['audio/wrong.mp3', 'audio/mpeg'],
+  '/audio/intro.mp3': ['audio/intro.mp3', 'audio/mpeg'],
+  '/audio/review.mp3': ['audio/review.mp3', 'audio/mpeg'],
+  '/audio/round-win.mp3': ['audio/round-win.mp3', 'audio/mpeg'],
   '/round-light.svg': ['round-light.svg', 'image/svg+xml'],
   '/garland.svg': ['garland.svg', 'image/svg+xml'],
   '/garland-vertical.svg': ['garland-vertical.svg', 'image/svg+xml']

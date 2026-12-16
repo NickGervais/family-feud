@@ -9,7 +9,7 @@ node server.js
 
 Open the printed **TV board** address on the laptop, then display that window on your TV using HDMI or AirPlay. Use the fullscreen icon on the board to enter presentation mode; press Escape to exit.
 
-Click the music-note button on the TV board once to enable sound. Sounds stream from the [Family Feud soundboard](https://www.realmofdarkness.net/sb/familyfeud/) and require internet access; the laptop's audio output should be set to the TV.
+Click the music-note button on the TV board once to enable sound. Sounds are included locally from the [Family Feud soundboard](https://www.realmofdarkness.net/sb/familyfeud/); the laptop's audio output should be set to the TV.
 
 Click the small QR icon at the top right of the TV board and scan it with your phone. Alternatively, open the printed **phone host** address on your phone, or open the laptop host address and expand **Phone host link**. The phone and laptop must be on the same local network. If more than one address is listed, use the laptop's Wi-Fi address. Keep the QR and host link private: anyone with either can control the game and see the answers.
 

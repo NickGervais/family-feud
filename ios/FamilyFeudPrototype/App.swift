@@ -114,6 +114,7 @@ final class GameRuntime: NSObject, WKScriptMessageHandler, WKURLSchemeHandler {
         configuration.userContentController.add(self, name: "feud")
         configuration.userContentController.addUserScript(WKUserScript(source: loadText("bridge", extension: "js"), injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let webView = WKWebView(frame: .zero, configuration: configuration)
+        if !isHost { webView.scrollView.contentInsetAdjustmentBehavior = .never }
         if isHost { hosts.add(webView) } else { boards.add(webView) }
         let address = isHost ? "feud://game/host" : "feud://game/"
         webView.load(URLRequest(url: URL(string: address)!))
@@ -167,6 +168,9 @@ final class GameRuntime: NSObject, WKScriptMessageHandler, WKURLSchemeHandler {
             "/fast-money": ("fast-money.html", "text/html"), "/fast-money/host": ("fast-money.html", "text/html"),
             "/app.js": ("app.js", "text/javascript"), "/style.css": ("style.css", "text/css"),
             "/fast-money.js": ("fast-money-client.js", "text/javascript"), "/fast-money.css": ("fast-money.css", "text/css"),
+            "/audio/correct.mp3": ("correct.mp3", "audio/mpeg"), "/audio/wrong.mp3": ("wrong.mp3", "audio/mpeg"),
+            "/audio/intro.mp3": ("intro.mp3", "audio/mpeg"), "/audio/review.mp3": ("review.mp3", "audio/mpeg"),
+            "/audio/round-win.mp3": ("round-win.mp3", "audio/mpeg"),
             "/round-light.svg": ("round-light.svg", "image/svg+xml"), "/garland.svg": ("garland.svg", "image/svg+xml"),
             "/garland-vertical.svg": ("garland-vertical.svg", "image/svg+xml")
         ]
@@ -176,7 +180,7 @@ final class GameRuntime: NSObject, WKScriptMessageHandler, WKURLSchemeHandler {
             urlSchemeTask.didFailWithError(NSError(domain: NSURLErrorDomain, code: NSURLErrorFileDoesNotExist))
             return
         }
-        let response = URLResponse(url: url, mimeType: mimeType, expectedContentLength: data.count, textEncodingName: "utf-8")
+        let response = URLResponse(url: url, mimeType: mimeType, expectedContentLength: data.count, textEncodingName: mimeType == "audio/mpeg" ? nil : "utf-8")
         urlSchemeTask.didReceive(response)
         urlSchemeTask.didReceive(data)
         urlSchemeTask.didFinish()

@@ -30,6 +30,16 @@ targets:
         buildPhase: resources
       - path: ../round-light.svg
         buildPhase: resources
+      - path: ../audio/correct.mp3
+        buildPhase: resources
+      - path: ../audio/wrong.mp3
+        buildPhase: resources
+      - path: ../audio/intro.mp3
+        buildPhase: resources
+      - path: ../audio/review.mp3
+        buildPhase: resources
+      - path: ../audio/round-win.mp3
+        buildPhase: resources
       - path: ../questions/2026-12-12.txt
         buildPhase: resources
       - path: ../questions/fast-money.txt

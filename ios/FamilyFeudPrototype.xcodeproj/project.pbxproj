@@ -11,14 +11,19 @@
 		120B92EF6DDF61AF076A8F0E /* index.html in Resources */ = {isa = PBXBuildFile; fileRef = CBD885DE91E85D71F7F094B9 /* index.html */; };
 		21EB43C54BCCEDC1CBE07BC2 /* fast-money.html in Resources */ = {isa = PBXBuildFile; fileRef = 8B5A0FD3E0508A8E79376650 /* fast-money.html */; };
 		251F6B3F7B9C662E1E230FD3 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 622F71A32BF1F0A1387863DF /* App.swift */; };
+		34B8061F39E328C7F8A70BFF /* round-win.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 02769316C0F0D6CAC4ECD0CF /* round-win.mp3 */; };
+		37D28082C24B8694FA1A2EA5 /* review.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 6BC487C0AD5844ED2B081319 /* review.mp3 */; };
+		42A0C37C7D7A96AD0B37D3BB /* intro.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = E68DC03B93F00D60D8D06CF0 /* intro.mp3 */; };
 		44B0DE92D5DDB7DA105FD991 /* round-light.svg in Resources */ = {isa = PBXBuildFile; fileRef = E1A63590F5DD00D4E4D70F22 /* round-light.svg */; };
 		5338B3AECC7C0E8A0B586210 /* 2026-12-12.txt in Resources */ = {isa = PBXBuildFile; fileRef = E69FA179D308C8CFCDF09B46 /* 2026-12-12.txt */; };
 		72AE9C4E3DE5DB25C3F70203 /* fast-money.js in Resources */ = {isa = PBXBuildFile; fileRef = 7F4CD34E91EFA064B8CA5AF3 /* fast-money.js */; };
+		773FBCAA548A5A03FDB3A922 /* correct.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = CB2CAECAF6E2B93FC12F1E79 /* correct.mp3 */; };
 		80CE42054328CAD4C5BEDF8A /* fast-money.txt in Resources */ = {isa = PBXBuildFile; fileRef = 03ED8CE16ADA0F7D2B79D8C2 /* fast-money.txt */; };
 		8C8AA95BE25586B13675F588 /* garland-vertical.svg in Resources */ = {isa = PBXBuildFile; fileRef = 5959E8D2C45C5D3E2B444C42 /* garland-vertical.svg */; };
 		A3FE8B0B8A3C9336EADA2CF5 /* garland.svg in Resources */ = {isa = PBXBuildFile; fileRef = 0D12DE2675A71D1F06950816 /* garland.svg */; };
 		A758FB02DC1FE61476654089 /* GameBridgeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24A7F110EF36B583061EC780 /* GameBridgeTests.swift */; };
 		AD5DFDDEC8F08F0A70F7F36A /* bridge.js in Resources */ = {isa = PBXBuildFile; fileRef = 4497201ACF6F1F79AD020814 /* bridge.js */; };
+		AF4077DA9A25F5C978CC419E /* wrong.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 157B0A25EA70F66D1C948D9F /* wrong.mp3 */; };
 		B83BEED680A99957BBC20F36 /* fast-money.css in Resources */ = {isa = PBXBuildFile; fileRef = 7661B039875239CB8722B0A0 /* fast-money.css */; };
 		CF140593FF58C16297A5A9FE /* app.js in Resources */ = {isa = PBXBuildFile; fileRef = 1F6486382CACAFEB0462BDCD /* app.js */; };
 		D4A295BC8012AC3DE3EBFBFC /* fast-money-client.js in Resources */ = {isa = PBXBuildFile; fileRef = 4361D0705F86C7C919F53546 /* fast-money-client.js */; };
@@ -36,8 +41,10 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		02769316C0F0D6CAC4ECD0CF /* round-win.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "round-win.mp3"; sourceTree = "<group>"; };
 		03ED8CE16ADA0F7D2B79D8C2 /* fast-money.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "fast-money.txt"; sourceTree = "<group>"; };
 		0D12DE2675A71D1F06950816 /* garland.svg */ = {isa = PBXFileReference; path = garland.svg; sourceTree = "<group>"; };
+		157B0A25EA70F66D1C948D9F /* wrong.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = wrong.mp3; sourceTree = "<group>"; };
 		1F6486382CACAFEB0462BDCD /* app.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = app.js; sourceTree = "<group>"; };
 		24A7F110EF36B583061EC780 /* GameBridgeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameBridgeTests.swift; sourceTree = "<group>"; };
 		27D0922D08F8097EB33D81F8 /* style.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = style.css; sourceTree = "<group>"; };
@@ -46,18 +53,34 @@
 		4497201ACF6F1F79AD020814 /* bridge.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = bridge.js; sourceTree = "<group>"; };
 		5959E8D2C45C5D3E2B444C42 /* garland-vertical.svg */ = {isa = PBXFileReference; path = "garland-vertical.svg"; sourceTree = "<group>"; };
 		622F71A32BF1F0A1387863DF /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+		6BC487C0AD5844ED2B081319 /* review.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = review.mp3; sourceTree = "<group>"; };
 		7661B039875239CB8722B0A0 /* fast-money.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = "fast-money.css"; sourceTree = "<group>"; };
 		7F4CD34E91EFA064B8CA5AF3 /* fast-money.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "fast-money.js"; sourceTree = "<group>"; };
 		8B5A0FD3E0508A8E79376650 /* fast-money.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = "fast-money.html"; sourceTree = "<group>"; };
+		CB2CAECAF6E2B93FC12F1E79 /* correct.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = correct.mp3; sourceTree = "<group>"; };
 		CBD885DE91E85D71F7F094B9 /* index.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = index.html; sourceTree = "<group>"; };
 		DEEAE58607FC0712E2B6652A /* FamilyFeudPrototypeTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = FamilyFeudPrototypeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		E1A63590F5DD00D4E4D70F22 /* round-light.svg */ = {isa = PBXFileReference; path = "round-light.svg"; sourceTree = "<group>"; };
+		E68DC03B93F00D60D8D06CF0 /* intro.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = intro.mp3; sourceTree = "<group>"; };
 		E69FA179D308C8CFCDF09B46 /* 2026-12-12.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "2026-12-12.txt"; sourceTree = "<group>"; };
 		EE16FB5082DADDE81825A115 /* server.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = server.js; sourceTree = "<group>"; };
 		F5CB210D388E1F7AADF55A19 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
+		1820AEFEE457EA6A0121BEB7 /* audio */ = {
+			isa = PBXGroup;
+			children = (
+				CB2CAECAF6E2B93FC12F1E79 /* correct.mp3 */,
+				E68DC03B93F00D60D8D06CF0 /* intro.mp3 */,
+				6BC487C0AD5844ED2B081319 /* review.mp3 */,
+				02769316C0F0D6CAC4ECD0CF /* round-win.mp3 */,
+				157B0A25EA70F66D1C948D9F /* wrong.mp3 */,
+			);
+			name = audio;
+			path = ../audio;
+			sourceTree = "<group>";
+		};
 		4F879F1C4D8796C61C82D450 /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -88,6 +111,7 @@
 		9F261B199200EE5FD227B9EB = {
 			isa = PBXGroup;
 			children = (
+				1820AEFEE457EA6A0121BEB7 /* audio */,
 				B484386EA0A08C15B7BCF4E1 /* family_feud */,
 				A0ABB6F2C0B26414E14554CC /* FamilyFeudPrototype */,
 				7611433E3DFFFE33C57C30C2 /* FamilyFeudPrototypeTests */,
@@ -201,6 +225,7 @@
 				5338B3AECC7C0E8A0B586210 /* 2026-12-12.txt in Resources */,
 				CF140593FF58C16297A5A9FE /* app.js in Resources */,
 				AD5DFDDEC8F08F0A70F7F36A /* bridge.js in Resources */,
+				773FBCAA548A5A03FDB3A922 /* correct.mp3 in Resources */,
 				D4A295BC8012AC3DE3EBFBFC /* fast-money-client.js in Resources */,
 				B83BEED680A99957BBC20F36 /* fast-money.css in Resources */,
 				21EB43C54BCCEDC1CBE07BC2 /* fast-money.html in Resources */,
@@ -209,9 +234,13 @@
 				8C8AA95BE25586B13675F588 /* garland-vertical.svg in Resources */,
 				A3FE8B0B8A3C9336EADA2CF5 /* garland.svg in Resources */,
 				120B92EF6DDF61AF076A8F0E /* index.html in Resources */,
+				42A0C37C7D7A96AD0B37D3BB /* intro.mp3 in Resources */,
+				37D28082C24B8694FA1A2EA5 /* review.mp3 in Resources */,
 				44B0DE92D5DDB7DA105FD991 /* round-light.svg in Resources */,
+				34B8061F39E328C7F8A70BFF /* round-win.mp3 in Resources */,
 				DAF3B5E2B6FE270FFC4C28C6 /* server.js in Resources */,
 				04D2131BFABDF7DD1C8A732C /* style.css in Resources */,
+				AF4077DA9A25F5C978CC419E /* wrong.mp3 in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

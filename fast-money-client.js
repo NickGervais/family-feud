@@ -2,13 +2,26 @@ const byId = id => document.getElementById(id);
 const isHost = document.documentElement.dataset.view === 'host';
 const hostKey = new URLSearchParams(isHost ? location.search : location.hash.slice(1)).get('key') || '';
 const soundFiles = {
-  intro: 'https://www.realmofdarkness.net/audio/sfx/gs/familyfeud/intro.mp3',
-  review: 'https://www.realmofdarkness.net/audio/sfx/gs/familyfeud/review.mp3',
-  correct: 'https://www.realmofdarkness.net/audio/sfx/gs/familyfeud/correct.mp3',
-  wrong: 'https://www.realmofdarkness.net/audio/sfx/gs/familyfeud/wrong.mp3',
-  buzzer: 'https://www.realmofdarkness.net/audio/sfx/gs/familyfeud/wrong.mp3'
+  intro: '/audio/intro.mp3',
+  review: '/audio/review.mp3',
+  correct: '/audio/correct.mp3',
+  wrong: '/audio/wrong.mp3',
+  buzzer: '/audio/wrong.mp3'
 };
-const audio = isHost ? null : new Audio();
+const audioBySound = isHost ? {} : Object.fromEntries(Object.entries(soundFiles).map(([name, url]) => {
+  const track = new Audio(url);
+  track.preload = 'auto';
+  track.load();
+  return [name, track];
+}));
+let audio = null;
+
+function playAudio(name) {
+  if (audio) audio.pause();
+  audio = audioBySound[name];
+  audio.currentTime = 0;
+  return audio.play();
+}
 let state;
 let actionQueue = Promise.resolve();
 let soundId = null;
@@ -269,9 +282,8 @@ if (isHost) {
   });
   byId('sound-toggle').addEventListener('click', async () => {
     const requestId = ++soundRequestId;
-    audio.src = soundFiles.correct;
     try {
-      await audio.play();
+      await playAudio('correct');
       if (requestId === soundRequestId) {
         audio.pause();
         byId('sound-toggle').hidden = true;
@@ -363,9 +375,7 @@ events.onmessage = event => {
     renderBoard();
     if (soundId !== null && state.soundId !== soundId && state.soundRemaining > 0 && soundFiles[state.sound]) {
       const requestId = ++soundRequestId;
-      audio.pause();
-      audio.src = soundFiles[state.sound];
-      audio.play().then(() => { if (requestId === soundRequestId) byId('sound-toggle').hidden = true; }).catch(() => { if (requestId === soundRequestId) byId('sound-toggle').hidden = false; });
+      playAudio(state.sound).then(() => { if (requestId === soundRequestId) byId('sound-toggle').hidden = true; }).catch(() => { if (requestId === soundRequestId) byId('sound-toggle').hidden = false; });
       if (state.sound === 'buzzer') {
         const buzzerId = state.soundId;
         setTimeout(() => { if (soundId === buzzerId) audio.pause(); }, 800);

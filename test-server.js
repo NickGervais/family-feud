@@ -109,6 +109,12 @@ test('host actions synchronize while unrevealed answers stay private', async tes
   }
 
   const initial = await snapshot();
+  for (const name of ['correct', 'wrong', 'intro', 'review', 'round-win']) {
+    const response = await fetch(`${base}/audio/${name}.mp3`);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('content-type'), 'audio/mpeg');
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), fs.readFileSync(path.join(__dirname, 'audio', `${name}.mp3`)));
+  }
   assert.equal(initial.view, 'main');
   assert.equal((await action({ type: 'setView', view: 'fast-money' }, false)).status, 403);
   assert.equal((await action({ type: 'setView', view: 'invalid' })).status, 400);
