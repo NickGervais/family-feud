@@ -8,6 +8,32 @@ targets:
     platform: iOS
     sources:
       - FamilyFeudPrototype
+      - path: ../index.html
+        buildPhase: resources
+      - path: ../app.js
+        buildPhase: resources
+      - path: ../style.css
+        buildPhase: resources
+      - path: ../fast-money.html
+        buildPhase: resources
+      - path: ../fast-money-client.js
+        buildPhase: resources
+      - path: ../fast-money.css
+        buildPhase: resources
+      - path: ../server.js
+        buildPhase: resources
+      - path: ../fast-money.js
+        buildPhase: resources
+      - path: ../garland.svg
+        buildPhase: resources
+      - path: ../garland-vertical.svg
+        buildPhase: resources
+      - path: ../round-light.svg
+        buildPhase: resources
+      - path: ../questions/2026-12-12.txt
+        buildPhase: resources
+      - path: ../questions/fast-money.txt
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nickgervais.familyfeud.prototype
@@ -17,7 +43,7 @@ targets:
     info:
       path: FamilyFeudPrototype/Info.plist
       properties:
-        CFBundleDisplayName: Feud Display Test
+        CFBundleDisplayName: Family Feud
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: true
           UISceneConfigurations:
@@ -27,3 +53,23 @@ targets:
             UIWindowSceneSessionRoleExternalDisplayNonInteractive:
               - UISceneConfigurationName: TV
                 UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).TVSceneDelegate
+  FamilyFeudPrototypeTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - FamilyFeudPrototypeTests
+    dependencies:
+      - target: FamilyFeudPrototype
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.nickgervais.familyfeud.prototype.tests
+schemes:
+  FamilyFeudPrototype:
+    build:
+      targets:
+        FamilyFeudPrototype: all
+        FamilyFeudPrototypeTests: [test]
+    test:
+      targets:
+        - FamilyFeudPrototypeTests

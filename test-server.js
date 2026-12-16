@@ -3,9 +3,44 @@ const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
 const readline = require('node:readline');
 const path = require('node:path');
+const fs = require('node:fs');
+const vm = require('node:vm');
 const jsQR = require('jsqr');
 const { PNG } = require('pngjs');
 const fastMoney = require('./fast-money');
+
+test('embedded game shares rules, hides answers, and broadcasts Fast Money timer completion', () => {
+  const callbacks = new Map();
+  let nextTimer = 0;
+  let broadcasts = 0;
+  const context = vm.createContext({
+    mainQuestions: JSON.parse(fs.readFileSync(path.join(__dirname, 'questions', '2026-12-12.txt'))),
+    fastMoneyQuestions: JSON.parse(fs.readFileSync(path.join(__dirname, 'questions', 'fast-money.txt'))),
+    setTimeout: callback => { callbacks.set(++nextTimer, callback); return nextTimer; },
+    clearTimeout: id => callbacks.delete(id),
+    iosBroadcast: () => broadcasts++
+  });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, 'fast-money.js'), 'utf8'), context);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, 'server.js'), 'utf8'), context);
+  const game = context.iosGame;
+  assert.ok(game.snapshot(false).answers.every(answer => answer === null));
+  assert.equal(game.snapshot(true).rounds[0].answers[0].text, 'Carrot (nose)');
+  game.applyAction({ type: 'reveal', index: 0 });
+  assert.equal(game.snapshot(false).answers[0].text, 'Carrot (nose)');
+  assert.equal(game.snapshot(false).answers[1], null);
+  game.applyAction({ type: 'award', team: 0 });
+  assert.equal(game.snapshot(false).scores[0], 46);
+  game.applyAction({ type: 'fastSetText', player: 0, index: 0, text: 'Christmas' });
+  assert.equal(game.snapshot(false).fastMoney.players[0][0].text, null);
+  game.applyAction({ type: 'fastRevealAnswer', player: 0, index: 0 });
+  assert.equal(game.snapshot(false).fastMoney.players[0][0].text, 'Christmas');
+  game.applyAction({ type: 'fastTimerReveal', seconds: 20 });
+  game.applyAction({ type: 'fastTimerStart' });
+  callbacks.get(nextTimer)();
+  assert.equal(game.snapshot(false).fastMoney.sound, 'buzzer');
+  assert.equal(broadcasts, 1);
+  assert.throws(() => game.applyAction({ type: 'round', index: -1 }), /Invalid round/);
+});
 
 test('Fast Money timer reveals, counts down, buzzes once, and cancels on reset', testContext => {
   testContext.mock.timers.enable(['setTimeout']);

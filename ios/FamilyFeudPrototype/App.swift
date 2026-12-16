@@ -1,55 +1,14 @@
 import AVFoundation
-import SwiftUI
+import JavaScriptCore
 import UIKit
+import WebKit
 
 @main
-class AppDelegate: UIResponder, UIApplicationDelegate {}
-
-@MainActor
-final class GameState: ObservableObject {
-    static let shared = GameState()
-
-    let answers = ["Decorating the tree", "Opening presents", "Holiday dinner", "Seeing family"]
-    @Published var revealed: Set<Int> = []
-    @Published var connectedDisplays: Set<String> = []
-    @Published var soundError: String?
-
-    private var audioEngine: AVAudioEngine?
-    private var audioPlayer: AVAudioPlayerNode?
-
-    func playTestSound() {
-        do {
-            let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playback)
-            try session.setActive(true)
-
-            let engine = AVAudioEngine()
-            let player = AVAudioPlayerNode()
-            let format = engine.mainMixerNode.outputFormat(forBus: 0)
-            let frameCount = AVAudioFrameCount(format.sampleRate * 0.4)
-            guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frameCount),
-                  let channels = buffer.floatChannelData else {
-                soundError = "Could not create the test sound."
-                return
-            }
-            buffer.frameLength = frameCount
-            for channel in 0..<Int(format.channelCount) {
-                for frame in 0..<Int(frameCount) {
-                    let time = Double(frame) / format.sampleRate
-                    channels[channel][frame] = Float(sin(2 * .pi * 660 * time) * (1 - time / 0.4) * 0.3)
-                }
-            }
-            engine.attach(player)
-            engine.connect(player, to: engine.mainMixerNode, format: format)
-            try engine.start()
-            player.scheduleBuffer(buffer)
-            player.play()
-            audioEngine = engine
-            audioPlayer = player
-            soundError = nil
-        } catch {
-            soundError = "Could not play sound: \(error.localizedDescription)"
-        }
+class AppDelegate: UIResponder, UIApplicationDelegate {
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        try? AVAudioSession.sharedInstance().setCategory(.playback)
+        application.isIdleTimerDisabled = true
+        return true
     }
 }
 
@@ -59,7 +18,7 @@ class PhoneSceneDelegate: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = scene as? UIWindowScene else { return }
         let window = UIWindow(windowScene: windowScene)
-        window.rootViewController = UIHostingController(rootView: HostView().environmentObject(GameState.shared))
+        window.rootViewController = GameViewController(isHost: true)
         self.window = window
         window.makeKeyAndVisible()
     }
@@ -71,84 +30,219 @@ class TVSceneDelegate: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = scene as? UIWindowScene else { return }
         let window = UIWindow(windowScene: windowScene)
-        window.rootViewController = UIHostingController(rootView: BoardView().environmentObject(GameState.shared))
+        window.rootViewController = GameViewController(isHost: false)
         self.window = window
         window.isHidden = false
-        GameState.shared.connectedDisplays.insert(session.persistentIdentifier)
+        GameRuntime.shared.displays.insert(session.persistentIdentifier)
+        NotificationCenter.default.post(name: .displayChanged, object: nil)
     }
 
     func sceneDidDisconnect(_ scene: UIScene) {
-        GameState.shared.connectedDisplays.remove(scene.session.persistentIdentifier)
+        GameRuntime.shared.displays.remove(scene.session.persistentIdentifier)
+        NotificationCenter.default.post(name: .displayChanged, object: nil)
     }
 }
 
-struct HostView: View {
-    @EnvironmentObject private var game: GameState
-
-    var body: some View {
-        NavigationStack {
-            List {
-                Section("TV connection") {
-                    Label(game.connectedDisplays.isEmpty ? "No separate display detected" : "TV board connected",
-                          systemImage: game.connectedDisplays.isEmpty ? "tv.slash" : "tv")
-                    Button("Play test sound", systemImage: "speaker.wave.2") {
-                        game.playTestSound()
-                    }
-                    if let error = game.soundError {
-                        Text(error).foregroundStyle(.red)
-                    }
-                }
-                Section("What makes the holidays special?") {
-                    ForEach(game.answers.indices, id: \.self) { index in
-                        Button {
-                            game.revealed.insert(index)
-                        } label: {
-                            HStack {
-                                Text(game.answers[index])
-                                Spacer()
-                                Image(systemName: game.revealed.contains(index) ? "checkmark.circle.fill" : "eye")
-                            }
-                        }
-                        .disabled(game.revealed.contains(index))
-                    }
-                    Button("Reset board", role: .destructive) {
-                        game.revealed.removeAll()
-                    }
-                }
-            }
-            .navigationTitle("Display Test")
-        }
-    }
+extension Notification.Name {
+    static let displayChanged = Notification.Name("displayChanged")
 }
 
-struct BoardView: View {
-    @EnvironmentObject private var game: GameState
+final class GameRuntime: NSObject, WKScriptMessageHandler, WKURLSchemeHandler {
+    static let shared = GameRuntime()
 
-    var body: some View {
-        ZStack {
-            Color(red: 0.03, green: 0.20, blue: 0.18).ignoresSafeArea()
-            VStack(spacing: 20) {
-                Text("FAMILY FEUD")
-                    .font(.system(size: 44, weight: .black, design: .rounded))
-                    .foregroundStyle(.white)
-                Text("What makes the holidays special?")
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(.white.opacity(0.85))
-                ForEach(game.answers.indices, id: \.self) { index in
-                    HStack {
-                        Text("\(index + 1)")
-                        Spacer()
-                        Text(game.revealed.contains(index) ? game.answers[index] : "?")
-                        Spacer()
-                    }
-                    .font(.title2.bold())
-                    .foregroundStyle(.white)
-                    .padding(14)
-                    .background(Color(red: 0.10, green: 0.37, blue: 0.32), in: RoundedRectangle(cornerRadius: 6))
-                }
-            }
-            .padding(32)
-            .frame(maxWidth: 760)
+    var displays: Set<String> = []
+    private let context = JSContext()!
+    private let hosts = NSHashTable<WKWebView>.weakObjects()
+    private let boards = NSHashTable<WKWebView>.weakObjects()
+    private var timers: [Int: DispatchWorkItem] = [:]
+    private var nextTimer = 0
+
+    override init() {
+        super.init()
+        context.exceptionHandler = { context, exception in
+            context?.exception = exception
+            print("Game error: \(exception?.toString() ?? "unknown error")")
         }
+        let schedule: @convention(block) (JSValue, Double) -> Int = { [weak self] callback, delay in
+            guard let self else { return 0 }
+            self.nextTimer += 1
+            let id = self.nextTimer
+            let task = DispatchWorkItem { [weak self] in
+                self?.timers.removeValue(forKey: id)
+                callback.call(withArguments: [])
+            }
+            self.timers[id] = task
+            DispatchQueue.main.asyncAfter(deadline: .now() + max(0, delay) / 1000, execute: task)
+            return id
+        }
+        let cancel: @convention(block) (Int) -> Void = { [weak self] id in
+            self?.timers.removeValue(forKey: id)?.cancel()
+        }
+        let broadcast: @convention(block) () -> Void = { [weak self] in
+            DispatchQueue.main.async { self?.sendStates() }
+        }
+        context.setObject(schedule, forKeyedSubscript: "setTimeout" as NSString)
+        context.setObject(cancel, forKeyedSubscript: "clearTimeout" as NSString)
+        context.setObject(broadcast, forKeyedSubscript: "iosBroadcast" as NSString)
+        context.setObject(loadJSON("2026-12-12"), forKeyedSubscript: "mainQuestions" as NSString)
+        context.setObject(loadJSON("fast-money"), forKeyedSubscript: "fastMoneyQuestions" as NSString)
+        context.evaluateScript(loadText("fast-money", extension: "js"))
+        context.evaluateScript(loadText("server", extension: "js"))
+    }
+
+    private func loadText(_ name: String, extension fileExtension: String) -> String {
+        guard let url = Bundle.main.url(forResource: name, withExtension: fileExtension),
+              let text = try? String(contentsOf: url, encoding: .utf8) else {
+            fatalError("Missing bundled resource: \(name).\(fileExtension)")
+        }
+        return text
+    }
+
+    private func loadJSON(_ name: String) -> Any {
+        let data = Data(loadText(name, extension: "txt").utf8)
+        guard let value = try? JSONSerialization.jsonObject(with: data) else {
+            fatalError("Invalid bundled questions: \(name)")
+        }
+        return value
+    }
+
+    func makeWebView(isHost: Bool) -> WKWebView {
+        let configuration = WKWebViewConfiguration()
+        configuration.setURLSchemeHandler(self, forURLScheme: "feud")
+        configuration.mediaTypesRequiringUserActionForPlayback = []
+        configuration.allowsInlineMediaPlayback = true
+        configuration.userContentController.add(self, name: "feud")
+        configuration.userContentController.addUserScript(WKUserScript(source: loadText("bridge", extension: "js"), injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        let webView = WKWebView(frame: .zero, configuration: configuration)
+        if isHost { hosts.add(webView) } else { boards.add(webView) }
+        let address = isHost ? "feud://game/host" : "feud://game/"
+        webView.load(URLRequest(url: URL(string: address)!))
+        return webView
+    }
+
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let webView = message.webView, let body = message.body as? [String: Any],
+              let type = body["type"] as? String else { return }
+        if type == "ready" {
+            sendState(to: webView, isHost: hosts.contains(webView))
+            return
+        }
+        guard type == "action", let id = body["id"] as? Int else { return }
+        var error: String?
+        if !hosts.contains(webView) {
+            error = "Only the host can control the game."
+        } else if let action = body["action"], JSONSerialization.isValidJSONObject(action),
+                  let data = try? JSONSerialization.data(withJSONObject: action),
+                  let json = String(data: data, encoding: .utf8) {
+            context.exception = nil
+            context.evaluateScript("iosGame.applyAction(\(json)); iosGame.broadcast();")
+            error = context.exception?.toString()
+        } else {
+            error = "Invalid game action."
+        }
+        let reply = jsonLiteral(error as Any? ?? NSNull())
+        webView.evaluateJavaScript("window.__feudReply(\(id), \(reply))")
+    }
+
+    private func jsonLiteral(_ value: Any) -> String {
+        guard let data = try? JSONSerialization.data(withJSONObject: value, options: [.fragmentsAllowed]),
+              let text = String(data: data, encoding: .utf8) else { return "null" }
+        return text
+    }
+
+    private func sendStates() {
+        hosts.allObjects.forEach { sendState(to: $0, isHost: true) }
+        boards.allObjects.forEach { sendState(to: $0, isHost: false) }
+    }
+
+    private func sendState(to webView: WKWebView, isHost: Bool) {
+        guard let json = context.evaluateScript("JSON.stringify(iosGame.snapshot(\(isHost)))")?.toString() else { return }
+        webView.evaluateJavaScript("window.__feudDeliver && window.__feudDeliver(\(json))")
+    }
+
+    func webView(_ webView: WKWebView, start urlSchemeTask: WKURLSchemeTask) {
+        guard let url = urlSchemeTask.request.url else { return }
+        let files: [String: (String, String)] = [
+            "/": ("index.html", "text/html"), "/host": ("index.html", "text/html"),
+            "/fast-money": ("fast-money.html", "text/html"), "/fast-money/host": ("fast-money.html", "text/html"),
+            "/app.js": ("app.js", "text/javascript"), "/style.css": ("style.css", "text/css"),
+            "/fast-money.js": ("fast-money-client.js", "text/javascript"), "/fast-money.css": ("fast-money.css", "text/css"),
+            "/round-light.svg": ("round-light.svg", "image/svg+xml"), "/garland.svg": ("garland.svg", "image/svg+xml"),
+            "/garland-vertical.svg": ("garland-vertical.svg", "image/svg+xml")
+        ]
+        guard url.host == "game", let (name, mimeType) = files[url.path],
+              let resource = Bundle.main.url(forResource: name, withExtension: nil),
+              let data = try? Data(contentsOf: resource) else {
+            urlSchemeTask.didFailWithError(NSError(domain: NSURLErrorDomain, code: NSURLErrorFileDoesNotExist))
+            return
+        }
+        let response = URLResponse(url: url, mimeType: mimeType, expectedContentLength: data.count, textEncodingName: "utf-8")
+        urlSchemeTask.didReceive(response)
+        urlSchemeTask.didReceive(data)
+        urlSchemeTask.didFinish()
+    }
+
+    func webView(_ webView: WKWebView, stop urlSchemeTask: WKURLSchemeTask) {}
+}
+
+final class GameViewController: UIViewController, WKUIDelegate {
+    private let isHost: Bool
+    private let statusLabel = UILabel()
+    private var webView: WKWebView!
+
+    init(isHost: Bool) {
+        self.isHost = isHost
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = UIColor(red: 0.06, green: 0.18, blue: 0.16, alpha: 1)
+        webView = GameRuntime.shared.makeWebView(isHost: isHost)
+        webView.uiDelegate = self
+        webView.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(webView)
+        if isHost {
+            statusLabel.translatesAutoresizingMaskIntoConstraints = false
+            statusLabel.font = .preferredFont(forTextStyle: .caption1)
+            statusLabel.textAlignment = .center
+            statusLabel.textColor = .white
+            view.addSubview(statusLabel)
+            NSLayoutConstraint.activate([
+                statusLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+                statusLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                statusLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+                statusLabel.heightAnchor.constraint(equalToConstant: 28),
+                webView.topAnchor.constraint(equalTo: statusLabel.bottomAnchor)
+            ])
+            NotificationCenter.default.addObserver(self, selector: #selector(updateStatus), name: .displayChanged, object: nil)
+            updateStatus()
+        } else {
+            webView.topAnchor.constraint(equalTo: view.topAnchor).isActive = true
+        }
+        NSLayoutConstraint.activate([
+            webView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            webView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            webView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+        ])
+    }
+
+    @objc private func updateStatus() {
+        statusLabel.text = GameRuntime.shared.displays.isEmpty ? "No TV connected" : "TV board connected"
+    }
+
+    func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
+        let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler() })
+        present(alert, animated: true)
+    }
+
+    func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
+        let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in completionHandler(false) })
+        alert.addAction(UIAlertAction(title: "Confirm", style: .destructive) { _ in completionHandler(true) })
+        present(alert, animated: true)
     }
 }

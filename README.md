@@ -17,6 +17,6 @@ The host can load a question file in the format shown in `questions.txt`. The ga
 
 Run the server checks with `node --test test-server.js`.
 
-## iPhone display prototype
+## iPhone app
 
-The separate-display experiment is in [ios/README.md](ios/README.md). It is a small prototype, not yet the full game.
+Run the game on an iPhone with a separate TV board. Setup is in [ios/README.md](ios/README.md).

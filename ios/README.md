@@ -1,12 +1,11 @@
-# iPhone display prototype
+# iPhone app
 
-This experiment tests a separate TV board, phone controls, and audio without the Node server. It uses sample answers and does not include the full game.
+The iPhone app runs the game locally, with host controls on the phone and a separate board on an external display. It includes the main game, Fast Money, and question-file import; it does not need the Node server.
 
-1. Open `FamilyFeudPrototype.xcodeproj` in Xcode and select the `FamilyFeudPrototype` scheme.
-2. Connect an iPhone running iOS 16.4 or newer and select it as the run destination. Under Signing & Capabilities, select your Apple development team and, if necessary, change the bundle identifier to a unique one.
-3. Run the app on the phone. Connect the phone to a TV using a compatible video adapter or try an AirPlay receiver.
-4. Confirm the phone says **TV board connected** and the TV shows the board rather than the phone controls. Tap answers to reveal them, reset the board, and play the test sound to check where audio comes out.
+1. Open `FamilyFeudPrototype.xcodeproj` in Xcode and select the `FamilyFeudPrototype` scheme. The simulator can run without code signing.
+2. To install on an iPhone running iOS 16.4 or newer, select it as the run destination. Under Signing & Capabilities, select your Apple development team and, if necessary, change the bundle identifier to a unique one. Each Mac needs access to a suitable signing identity; signing on another Mac does not automatically configure this one.
+3. Run the app and connect the phone to a TV using AirPlay or a compatible video adapter. Confirm the phone says **TV board connected** and the TV shows the board rather than the host controls.
 
-Keep the app open during the test. Some connections may mirror the phone instead of providing a separate display; mirroring exposes the answers, so disconnect it before playing. AirPlay and audio routing depend on the receiver and need to be tested with your equipment.
+Keep the app open during a game. Some connections may mirror the phone instead of providing a separate display; mirroring exposes the answers, so disconnect it before playing. Sound effects stream from the same external soundboard as the web game and need an internet connection. Game state is in memory and resets when the app is restarted.
 
-The project is generated from `project.yml` with `xcodegen generate` when changing project configuration. Opening the existing Xcode project does not require XcodeGen.
+The project is generated from `project.yml` with `xcodegen generate` when changing project configuration. Opening the existing Xcode project does not require XcodeGen. Run the iOS tests from the `FamilyFeudPrototype` scheme in Xcode.

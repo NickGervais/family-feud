@@ -1,12 +1,13 @@
-const http = require('node:http');
-const fs = require('node:fs');
-const path = require('node:path');
-const os = require('node:os');
-const crypto = require('node:crypto');
-const QRCode = require('qrcode');
-const fastMoney = require('./fast-money');
+const isNode = typeof module !== 'undefined' && !!module.exports;
+const http = isNode ? require('node:http') : null;
+const fs = isNode ? require('node:fs') : null;
+const path = isNode ? require('node:path') : null;
+const os = isNode ? require('node:os') : null;
+const crypto = isNode ? require('node:crypto') : null;
+const QRCode = isNode ? require('qrcode') : null;
+const fastMoney = isNode ? require('./fast-money') : createFastMoney(globalThis.fastMoneyQuestions);
 
-const hostKey = crypto.randomBytes(9).toString('base64url');
+const hostKey = isNode ? crypto.randomBytes(9).toString('base64url') : '';
 const clients = new Set();
 const files = {
   '/': ['index.html', 'text/html; charset=utf-8'],
@@ -36,7 +37,7 @@ function validateRounds(rounds) {
 
 const state = {
   view: 'main',
-  rounds: validateRounds(JSON.parse(fs.readFileSync(path.join(__dirname, 'questions', '2026-12-12.txt'), 'utf8'))),
+  rounds: validateRounds(isNode ? JSON.parse(fs.readFileSync(path.join(__dirname, 'questions', '2026-12-12.txt'), 'utf8')) : globalThis.mainQuestions),
   roundIndex: 0,
   revealed: [],
   strikes: 0,
@@ -80,13 +81,18 @@ function publicState() {
   };
 }
 
+function snapshot(host) {
+  const data = host ? state : publicState();
+  return { ...data, fastMoney: { ...data.fastMoney, timer: fastMoney.timerState(), soundRemaining: Math.max(0, 2000 - (Date.now() - fastMoney.state.soundAt)) }, strikeRemaining: Math.max(0, 2000 - (Date.now() - state.strikeAt)), soundRemaining: Math.max(0, 2000 - (Date.now() - state.soundAt)) };
+}
+
 function sendState(client) {
-  const data = client.host ? state : publicState();
-  client.response.write(`data: ${JSON.stringify({ ...data, fastMoney: { ...data.fastMoney, timer: fastMoney.timerState(), soundRemaining: Math.max(0, 2000 - (Date.now() - fastMoney.state.soundAt)) }, strikeRemaining: Math.max(0, 2000 - (Date.now() - state.strikeAt)), soundRemaining: Math.max(0, 2000 - (Date.now() - state.soundAt)) })}\n\n`);
+  client.response.write(`data: ${JSON.stringify(snapshot(client.host))}\n\n`);
 }
 
 function broadcast() {
   for (const client of clients) sendState(client);
+  if (!isNode) globalThis.iosBroadcast();
 }
 
 function hostAddresses(game = '') {
@@ -194,7 +200,9 @@ function applyAction(action) {
   }
 }
 
-const server = http.createServer((request, response) => {
+let server;
+if (isNode) {
+server = http.createServer((request, response) => {
   const url = new URL(request.url, 'http://localhost');
   if (request.method === 'GET' && url.pathname === '/events') {
     const host = url.searchParams.get('role') === 'host';
@@ -273,3 +281,6 @@ server.listen(Number(process.env.PORT) || 0, '0.0.0.0', () => {
   console.log(`Fast Money host: http://localhost:${port}/fast-money/host?key=${hostKey}`);
   for (const address of hostAddresses()) console.log(`Host on your phone: ${address}`);
 });
+} else {
+  globalThis.iosGame = { snapshot, applyAction, broadcast };
+}

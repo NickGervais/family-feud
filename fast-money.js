@@ -1,7 +1,4 @@
-const fs = require('node:fs');
-const path = require('node:path');
-
-const data = JSON.parse(fs.readFileSync(path.join(__dirname, 'questions', 'fast-money.txt'), 'utf8'));
+function createFastMoney(data) {
 const entries = Array.isArray(data) && data.length && data[0] && typeof data[0].question === 'string' ? [data] : data;
 const rounds = Array.isArray(entries) ? entries.map(round => Array.isArray(round) ? { questions: round } : round) : entries;
 if (!Array.isArray(rounds) || rounds.length === 0 || rounds.length > 200 || rounds.some(round => !round || (round.title !== undefined && typeof round.title !== 'string') || !Array.isArray(round.questions) || round.questions.length !== 5 || round.questions.some(question =>
@@ -133,4 +130,12 @@ function applyAction(action, onTimerEnd = () => {}) {
   }
 }
 
-module.exports = { state, publicState, timerState, applyAction };
+return { state, publicState, timerState, applyAction };
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const data = JSON.parse(fs.readFileSync(path.join(__dirname, 'questions', 'fast-money.txt'), 'utf8'));
+  module.exports = createFastMoney(data);
+}
