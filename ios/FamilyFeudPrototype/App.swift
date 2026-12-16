@@ -51,6 +51,9 @@ final class GameRuntime: NSObject, WKScriptMessageHandler, WKURLSchemeHandler {
     static let shared = GameRuntime()
 
     var displays: Set<String> = []
+    private var visualDelay: Int {
+        UserDefaults.standard.object(forKey: "visualDelay") as? Int ?? 200
+    }
     private let context = JSContext()!
     private let hosts = NSHashTable<WKWebView>.weakObjects()
     private let boards = NSHashTable<WKWebView>.weakObjects()
@@ -125,7 +128,13 @@ final class GameRuntime: NSObject, WKScriptMessageHandler, WKURLSchemeHandler {
         guard let webView = message.webView, let body = message.body as? [String: Any],
               let type = body["type"] as? String else { return }
         if type == "ready" {
+            webView.evaluateJavaScript("window.__feudSetVisualDelay(\(visualDelay))")
             sendState(to: webView, isHost: hosts.contains(webView))
+            return
+        }
+        if type == "visualDelay", hosts.contains(webView), let value = body["value"] as? Int, (0...1500).contains(value) {
+            UserDefaults.standard.set(value, forKey: "visualDelay")
+            (hosts.allObjects + boards.allObjects).forEach { $0.evaluateJavaScript("window.__feudSetVisualDelay(\(value))") }
             return
         }
         guard type == "action", let id = body["id"] as? Int else { return }

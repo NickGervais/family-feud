@@ -9,7 +9,12 @@ final class GameBridgeTests: XCTestCase {
 
     override func setUp() {
         super.setUp()
-        window = UIWindow(frame: UIScreen.main.bounds)
+        guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first(where: { $0.session.role == .windowApplication }) else {
+            XCTFail("No simulator window scene")
+            return
+        }
+        window = UIWindow(windowScene: scene)
+        window.frame = CGRect(x: 0, y: 0, width: 960, height: 540)
         let controller = UIViewController()
         window.rootViewController = controller
         host = GameRuntime.shared.makeWebView(isHost: true)
@@ -56,45 +61,105 @@ final class GameBridgeTests: XCTestCase {
         wait(for: [completed], timeout: 5)
     }
 
+    private func verifyStageFits() {
+        waitFor("(() => { const rect = document.querySelector('.app, .fast-app').getBoundingClientRect(); return rect.left >= -1 && rect.top >= -1 && rect.right <= innerWidth + 1 && rect.bottom <= innerHeight + 1 })()", in: board)
+    }
+
+    private func captureBoard(_ name: String) {
+        waitFor("document.getAnimations().every(animation => animation.playState === 'finished')", in: board)
+        execute("window.captureReady = false; requestAnimationFrame(() => requestAnimationFrame(() => { window.captureReady = true }))", in: board)
+        waitFor("window.captureReady === true", in: board)
+        let captured = expectation(description: "Capture TV board")
+        let configuration = WKSnapshotConfiguration()
+        configuration.snapshotWidth = 1280
+        board.takeSnapshot(with: configuration) { image, error in
+            XCTAssertNil(error)
+            if let image {
+                let attachment = XCTAttachment(image: image)
+                attachment.name = name
+                attachment.lifetime = .keepAlways
+                self.add(attachment)
+            }
+            captured.fulfill()
+        }
+        wait(for: [captured], timeout: 5)
+    }
+
     func testHostActionsUpdatePublicBoardAndFastMoney() {
         waitFor("document.querySelectorAll('#board .answer').length > 0", in: host)
         waitFor("document.querySelectorAll('#board .answer').length > 0", in: board)
         waitFor("innerWidth === 960 && innerHeight === 540 && document.querySelector('.board-wrap').getBoundingClientRect().height >= innerHeight * 0.85", in: board)
-        waitFor("document.documentElement.scrollHeight <= innerHeight + 2 && document.documentElement.scrollWidth <= innerWidth + 2", in: board)
+        verifyStageFits()
         board.frame.size = CGSize(width: 640, height: 360)
         waitFor("innerWidth === 640 && innerHeight === 360 && document.querySelector('.board-wrap').getBoundingClientRect().height >= innerHeight * 0.8", in: board)
-        waitFor("document.documentElement.scrollHeight <= innerHeight + 2 && document.documentElement.scrollWidth <= innerWidth + 2", in: board)
+        verifyStageFits()
+        board.frame.size = CGSize(width: 1280, height: 720)
+        waitFor("innerWidth === 1280 && innerHeight === 720 && document.querySelector('.board-wrap').getBoundingClientRect().height >= innerHeight * 0.85", in: board)
+        verifyStageFits()
+        captureBoard("Main TV Board 720p")
         board.frame.size = CGSize(width: 1920, height: 1080)
         waitFor("innerWidth === 1920 && innerHeight === 1080 && document.querySelector('.board-wrap').getBoundingClientRect().height >= innerHeight * 0.9", in: board)
-        waitFor("document.documentElement.scrollHeight <= innerHeight + 2 && document.documentElement.scrollWidth <= innerWidth + 2", in: board)
+        verifyStageFits()
+        captureBoard("Main TV Board 1080p")
+        board.frame.size = CGSize(width: 3840, height: 2160)
+        waitFor("innerWidth === 3840 && innerHeight === 2160 && document.querySelector('.board-wrap').getBoundingClientRect().height >= innerHeight * 0.9", in: board)
+        verifyStageFits()
+        captureBoard("Main TV Board 4K")
         board.frame.size = CGSize(width: 960, height: 540)
         waitFor("innerWidth === 960 && innerHeight === 540", in: board)
         waitFor("Object.values(audioBySound).every(track => track.readyState >= 2 && Number.isFinite(track.duration) && track.duration > 0)", in: board)
         execute("audioBySound.correct.play().then(() => { window.localAudioPlaying = true; audioBySound.correct.pause() }).catch(error => { window.localAudioError = error.message })", in: board)
         waitFor("window.localAudioPlaying === true", in: board)
-        execute("window.testAudioCount = 0; audioBySound.correct.play = () => { window.testAudioCount++; return Promise.resolve() }", in: board)
+        waitFor("document.querySelector('#tv-sync-delay') !== null", in: host)
+        execute("document.querySelector('#tv-sync-delay').value = '400'; document.querySelector('#tv-sync-delay').dispatchEvent(new Event('input', {bubbles:true}))", in: host)
+        waitFor("window.__feudVisualDelay === 400", in: board)
+        execute("window.testAudioCount = 0; window.playTime = 0; window.visibleTime = 0; new MutationObserver(() => { if (document.querySelector('#board .answer-text').textContent === 'Carrot (nose)') window.visibleTime = performance.now() }).observe(document.querySelector('#board'), {subtree:true, childList:true, characterData:true}); audioBySound.correct.play = () => { window.testAudioCount++; window.playTime = performance.now(); return Promise.resolve() }", in: board)
         waitFor("Object.values(audioBySound).every(track => track.preload === 'auto')", in: board)
         waitFor("document.querySelector('#board .answer-text').textContent !== 'Carrot (nose)'", in: board)
         execute("document.querySelector('#board .answer').click()", in: host)
         waitFor("document.querySelector('#board .answer-text').textContent === 'Carrot (nose)'", in: board)
         waitFor("document.querySelector('#bank').textContent === '46'", in: host)
         waitFor("window.testAudioCount === 1 && audio === audioBySound.correct", in: board)
+        waitFor("window.visibleTime - window.playTime >= 300", in: board)
+        execute("document.querySelector('#team-one-name').value = 'MMMMMMMMMMMMMMMMMMMM'; document.querySelector('#team-one-name').dispatchEvent(new Event('change', {bubbles:true}))", in: host)
+        waitFor("document.querySelector('#team-one-name').value === 'MMMMMMMMMMMMMMMMMMMM'", in: board)
+        waitFor("(() => { const input = document.querySelector('#team-one-name'); const style = getComputedStyle(input); const context = document.createElement('canvas').getContext('2d'); context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`; return context.measureText(input.value).width <= input.clientWidth })()", in: board)
+        execute("window.order = []; window.__feudScheduleVisual(() => window.order.push('first')); window.__feudSetVisualDelay(0); window.__feudScheduleVisual(() => window.order.push('second'))", in: board)
+        waitFor("window.order.join(',') === 'first,second'", in: board)
+        execute("document.querySelector('#tv-sync-delay').value = '200'; document.querySelector('#tv-sync-delay').dispatchEvent(new Event('input', {bubbles:true}))", in: host)
+        waitFor("window.__feudVisualDelay === 200", in: board)
+        captureBoard("Main TV Board")
 
         execute("fetch('/api/action', {method:'POST', body:JSON.stringify({type:'strike'})}).then(response => response.text()).then(text => window.denied = text)", in: board)
         waitFor("window.denied === 'Only the host can control the game.'", in: board)
 
         execute("document.querySelector('#fast-money-link').click()", in: host)
         waitFor("location.pathname === '/fast-money/host' && document.querySelectorAll('.player-panel').length === 2", in: host)
+        waitFor("document.querySelector('#tv-sync-delay').value === '200'", in: host)
         waitFor("location.pathname === '/fast-money' && document.querySelectorAll('.tv-row').length === 5", in: board)
-        waitFor("document.querySelector('.board-frame').getBoundingClientRect().height >= innerHeight * 0.75 && document.documentElement.scrollHeight <= innerHeight + 2", in: board)
+        waitFor("document.querySelector('.board-frame').getBoundingClientRect().height >= innerHeight * 0.75", in: board)
+        verifyStageFits()
         waitFor("Object.values(audioBySound).every(track => track.preload === 'auto')", in: board)
         waitFor("Object.values(audioBySound).every(track => track.readyState >= 2 && Number.isFinite(track.duration) && track.duration > 0)", in: board)
+        captureBoard("Fast Money TV Board")
         execute("document.querySelector('.timer-controls button').click()", in: host)
         waitFor("!document.querySelector('#tv-timer').hidden && document.querySelector('#tv-timer-value').textContent === '20'", in: board)
+        execute("window.timerSyncStart = performance.now(); window.__feudDeliver({view:'fast-money', fastMoney:{...state, timer:{...state.timer, running:true, started:true, remainingMs:1000}}})", in: board)
+        waitFor("state.timer.running && timerReceivedAt - window.timerSyncStart >= 150", in: board)
         execute("document.querySelector('#answer-0-0').value = 'Christmas'; document.querySelector('#answer-0-0').dispatchEvent(new Event('change', {bubbles:true}))", in: host)
         waitFor("!document.querySelector('.reveal-actions button').disabled", in: host)
+        execute("window.fastPlayAt = 0; window.fastVisibleAt = 0; new MutationObserver(() => { if (document.querySelector('.tv-answer').textContent === 'Christmas') window.fastVisibleAt = performance.now() }).observe(document.querySelector('#tv-rows'), {subtree:true, childList:true, characterData:true}); audioBySound.review.play = () => { window.fastPlayAt = performance.now(); return Promise.resolve() }", in: board)
         execute("document.querySelector('.reveal-actions button').click()", in: host)
         waitFor("document.querySelector('.tv-answer').textContent === 'Christmas'", in: board)
+        waitFor("window.fastPlayAt > 0 && window.fastVisibleAt - window.fastPlayAt >= 100", in: board)
+        for (width, height) in [(1280, 720), (1920, 1080), (3840, 2160)] {
+            board.frame.size = CGSize(width: width, height: height)
+            waitFor("innerWidth === \(width) && innerHeight === \(height)", in: board)
+            verifyStageFits()
+            captureBoard("Fast Money \(width)x\(height)")
+        }
+        board.frame.size = CGSize(width: 960, height: 540)
+        waitFor("innerWidth === 960 && innerHeight === 540", in: board)
         execute("document.querySelector('#main-link').click()", in: host)
         waitFor("location.pathname === '/host' && document.querySelector('#bank').textContent === '46'", in: host)
         waitFor("location.pathname === '/' && document.querySelector('#board .answer-text').textContent === 'Carrot (nose)'", in: board)

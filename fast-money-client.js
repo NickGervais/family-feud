@@ -360,30 +360,36 @@ events.onmessage = event => {
     location.replace(`/#key=${encodeURIComponent(hostKey)}`);
     return;
   }
-  state = game.fastMoney;
-  if (lastRoundIndex !== state.roundIndex) {
-    if (isHost) {
-      pendingText.clear();
-      byId('players').replaceChildren();
-    } else boardReady = false;
-    lastRoundIndex = state.roundIndex;
-  }
-  timerReceivedAt = performance.now();
-  byId('connection-status').hidden = true;
-  if (isHost) renderHost();
-  else {
-    renderBoard();
-    if (soundId !== null && state.soundId !== soundId && state.soundRemaining > 0 && soundFiles[state.sound]) {
+  const nextState = game.fastMoney;
+  if (!isHost) {
+    if (soundId !== null && nextState.soundId !== soundId && nextState.soundRemaining > 0 && soundFiles[nextState.sound]) {
       const requestId = ++soundRequestId;
-      playAudio(state.sound).then(() => { if (requestId === soundRequestId) byId('sound-toggle').hidden = true; }).catch(() => { if (requestId === soundRequestId) byId('sound-toggle').hidden = false; });
-      if (state.sound === 'buzzer') {
-        const buzzerId = state.soundId;
+      playAudio(nextState.sound).then(() => { if (requestId === soundRequestId) byId('sound-toggle').hidden = true; }).catch(() => { if (requestId === soundRequestId) byId('sound-toggle').hidden = false; });
+      if (nextState.sound === 'buzzer') {
+        const buzzerId = nextState.soundId;
         setTimeout(() => { if (soundId === buzzerId) audio.pause(); }, 800);
       }
     }
-    soundId = state.soundId;
   }
-  renderTimer();
+  const firstState = soundId === null;
+  soundId = nextState.soundId;
+  const update = () => {
+    state = nextState;
+    if (lastRoundIndex !== state.roundIndex) {
+      if (isHost) {
+        pendingText.clear();
+        byId('players').replaceChildren();
+      } else boardReady = false;
+      lastRoundIndex = state.roundIndex;
+    }
+    timerReceivedAt = performance.now();
+    byId('connection-status').hidden = true;
+    if (isHost) renderHost();
+    else renderBoard();
+    renderTimer();
+  };
+  if (!isHost && !firstState && window.__feudScheduleVisual) window.__feudScheduleVisual(update);
+  else update();
 };
 events.onerror = () => {
   byId('connection-status').hidden = false;

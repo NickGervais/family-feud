@@ -162,7 +162,10 @@ function render() {
     if (document.activeElement !== input) input.value = state.teamNames[team];
     input.readOnly = !isHost;
   });
-  if (!isHost) return;
+  if (!isHost) {
+    if (window.__feudFitBoard) window.__feudFitBoard();
+    return;
+  }
   byId('round-position').textContent = `${state.roundIndex + 1} / ${state.rounds.length}`;
   byId('set-score-one').placeholder = state.scores[0];
   byId('set-score-two').placeholder = state.scores[1];
@@ -351,25 +354,31 @@ if (location.protocol === 'file:') {
   const eventsUrl = isHost ? `/events?role=host&key=${encodeURIComponent(hostKey)}` : '/events';
   const events = new EventSource(eventsUrl);
   events.onmessage = event => {
-    state = JSON.parse(event.data);
-    if (!isHost && state.view === 'fast-money') {
+    const nextState = JSON.parse(event.data);
+    if (!isHost && nextState.view === 'fast-money') {
       location.replace(`/fast-money#key=${encodeURIComponent(hostKey)}`);
       return;
     }
-    setConnected(true);
-    render();
-    if (!isHost && soundEnabled && lastSoundId !== null && state.soundId !== lastSoundId && state.soundRemaining > 0 && soundFiles[state.sound]) {
+    if (!isHost && soundEnabled && lastSoundId !== null && nextState.soundId !== lastSoundId && nextState.soundRemaining > 0 && soundFiles[nextState.sound]) {
       const requestId = ++soundRequestId;
-      playAudio(state.sound).then(() => {
+      playAudio(nextState.sound).then(() => {
         if (requestId === soundRequestId) byId('toggle-sound').hidden = true;
       }).catch(() => {
         if (requestId !== soundRequestId) return;
         byId('toggle-sound').hidden = false;
       });
     }
-    lastSoundId = state.soundId;
-    if (state.strikeId !== lastStrikeId && state.strikeRemaining > 0) showStrike(state.strikeDisplayCount, state.strikeRemaining);
-    lastStrikeId = state.strikeId;
+    const firstState = lastSoundId === null;
+    lastSoundId = nextState.soundId;
+    const update = () => {
+      state = nextState;
+      setConnected(true);
+      render();
+      if (state.strikeId !== lastStrikeId && state.strikeRemaining > 0) showStrike(state.strikeDisplayCount, state.strikeRemaining);
+      lastStrikeId = state.strikeId;
+    };
+    if (!isHost && !firstState && window.__feudScheduleVisual) window.__feudScheduleVisual(update);
+    else update();
   };
   events.onerror = () => setConnected(false);
 }
