@@ -11,6 +11,7 @@
 		120B92EF6DDF61AF076A8F0E /* index.html in Resources */ = {isa = PBXBuildFile; fileRef = CBD885DE91E85D71F7F094B9 /* index.html */; };
 		21EB43C54BCCEDC1CBE07BC2 /* fast-money.html in Resources */ = {isa = PBXBuildFile; fileRef = 8B5A0FD3E0508A8E79376650 /* fast-money.html */; };
 		251F6B3F7B9C662E1E230FD3 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 622F71A32BF1F0A1387863DF /* App.swift */; };
+		3412958CCCDF8A5A792B3DCF /* QuestionLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79CD6F24F504684511311C6C /* QuestionLibrary.swift */; };
 		34B8061F39E328C7F8A70BFF /* round-win.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 02769316C0F0D6CAC4ECD0CF /* round-win.mp3 */; };
 		37D28082C24B8694FA1A2EA5 /* review.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 6BC487C0AD5844ED2B081319 /* review.mp3 */; };
 		42A0C37C7D7A96AD0B37D3BB /* intro.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = E68DC03B93F00D60D8D06CF0 /* intro.mp3 */; };
@@ -20,6 +21,8 @@
 		773FBCAA548A5A03FDB3A922 /* correct.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = CB2CAECAF6E2B93FC12F1E79 /* correct.mp3 */; };
 		80CE42054328CAD4C5BEDF8A /* fast-money.txt in Resources */ = {isa = PBXBuildFile; fileRef = 03ED8CE16ADA0F7D2B79D8C2 /* fast-money.txt */; };
 		8C8AA95BE25586B13675F588 /* garland-vertical.svg in Resources */ = {isa = PBXBuildFile; fileRef = 5959E8D2C45C5D3E2B444C42 /* garland-vertical.svg */; };
+		9ABCF1DF0BBA8F69622AB49E /* LibraryViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15A7A57BB54928C76232CCE2 /* LibraryViews.swift */; };
+		9DC4C9644EAE72E6619CB4C7 /* questions.txt in Resources */ = {isa = PBXBuildFile; fileRef = 22C8A8813CD697AF084D8687 /* questions.txt */; };
 		A3FE8B0B8A3C9336EADA2CF5 /* garland.svg in Resources */ = {isa = PBXBuildFile; fileRef = 0D12DE2675A71D1F06950816 /* garland.svg */; };
 		A758FB02DC1FE61476654089 /* GameBridgeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24A7F110EF36B583061EC780 /* GameBridgeTests.swift */; };
 		AD5DFDDEC8F08F0A70F7F36A /* bridge.js in Resources */ = {isa = PBXBuildFile; fileRef = 4497201ACF6F1F79AD020814 /* bridge.js */; };
@@ -45,16 +48,19 @@
 		03ED8CE16ADA0F7D2B79D8C2 /* fast-money.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "fast-money.txt"; sourceTree = "<group>"; };
 		0D12DE2675A71D1F06950816 /* garland.svg */ = {isa = PBXFileReference; path = garland.svg; sourceTree = "<group>"; };
 		157B0A25EA70F66D1C948D9F /* wrong.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = wrong.mp3; sourceTree = "<group>"; };
+		15A7A57BB54928C76232CCE2 /* LibraryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryViews.swift; sourceTree = "<group>"; };
 		1F6486382CACAFEB0462BDCD /* app.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = app.js; sourceTree = "<group>"; };
+		22C8A8813CD697AF084D8687 /* questions.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = questions.txt; sourceTree = "<group>"; };
 		24A7F110EF36B583061EC780 /* GameBridgeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameBridgeTests.swift; sourceTree = "<group>"; };
 		27D0922D08F8097EB33D81F8 /* style.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = style.css; sourceTree = "<group>"; };
-		3D6FB89E5711E9EBEAA804CF /* FamilyFeudPrototype.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FamilyFeudPrototype.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3D6FB89E5711E9EBEAA804CF /* FamilyFeudPrototype.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = FamilyFeudPrototype.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4361D0705F86C7C919F53546 /* fast-money-client.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "fast-money-client.js"; sourceTree = "<group>"; };
 		4497201ACF6F1F79AD020814 /* bridge.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = bridge.js; sourceTree = "<group>"; };
 		5959E8D2C45C5D3E2B444C42 /* garland-vertical.svg */ = {isa = PBXFileReference; path = "garland-vertical.svg"; sourceTree = "<group>"; };
 		622F71A32BF1F0A1387863DF /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		6BC487C0AD5844ED2B081319 /* review.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = review.mp3; sourceTree = "<group>"; };
 		7661B039875239CB8722B0A0 /* fast-money.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = "fast-money.css"; sourceTree = "<group>"; };
+		79CD6F24F504684511311C6C /* QuestionLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestionLibrary.swift; sourceTree = "<group>"; };
 		7F4CD34E91EFA064B8CA5AF3 /* fast-money.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "fast-money.js"; sourceTree = "<group>"; };
 		8B5A0FD3E0508A8E79376650 /* fast-money.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = "fast-money.html"; sourceTree = "<group>"; };
 		CB2CAECAF6E2B93FC12F1E79 /* correct.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = correct.mp3; sourceTree = "<group>"; };
@@ -126,6 +132,8 @@
 				622F71A32BF1F0A1387863DF /* App.swift */,
 				4497201ACF6F1F79AD020814 /* bridge.js */,
 				F5CB210D388E1F7AADF55A19 /* Info.plist */,
+				15A7A57BB54928C76232CCE2 /* LibraryViews.swift */,
+				79CD6F24F504684511311C6C /* QuestionLibrary.swift */,
 			);
 			path = FamilyFeudPrototype;
 			sourceTree = "<group>";
@@ -141,6 +149,7 @@
 				5959E8D2C45C5D3E2B444C42 /* garland-vertical.svg */,
 				0D12DE2675A71D1F06950816 /* garland.svg */,
 				CBD885DE91E85D71F7F094B9 /* index.html */,
+				22C8A8813CD697AF084D8687 /* questions.txt */,
 				E1A63590F5DD00D4E4D70F22 /* round-light.svg */,
 				EE16FB5082DADDE81825A115 /* server.js */,
 				27D0922D08F8097EB33D81F8 /* style.css */,
@@ -196,6 +205,11 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					70FEC8C75151B29222767D6D = {
+						DevelopmentTeam = 72T7TX7X8R;
+					};
+				};
 			};
 			buildConfigurationList = 26B02ED14B6D0ABB02176DE2 /* Build configuration list for PBXProject "FamilyFeudPrototype" */;
 			developmentRegion = en;
@@ -235,6 +249,7 @@
 				A3FE8B0B8A3C9336EADA2CF5 /* garland.svg in Resources */,
 				120B92EF6DDF61AF076A8F0E /* index.html in Resources */,
 				42A0C37C7D7A96AD0B37D3BB /* intro.mp3 in Resources */,
+				9DC4C9644EAE72E6619CB4C7 /* questions.txt in Resources */,
 				37D28082C24B8694FA1A2EA5 /* review.mp3 in Resources */,
 				44B0DE92D5DDB7DA105FD991 /* round-light.svg in Resources */,
 				34B8061F39E328C7F8A70BFF /* round-win.mp3 in Resources */,
@@ -260,6 +275,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				251F6B3F7B9C662E1E230FD3 /* App.swift in Sources */,
+				9ABCF1DF0BBA8F69622AB49E /* LibraryViews.swift in Sources */,
+				3412958CCCDF8A5A792B3DCF /* QuestionLibrary.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

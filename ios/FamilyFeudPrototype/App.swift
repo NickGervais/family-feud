@@ -1,5 +1,6 @@
 import AVFoundation
 import JavaScriptCore
+import SwiftUI
 import UIKit
 import WebKit
 
@@ -18,7 +19,13 @@ class PhoneSceneDelegate: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = scene as? UIWindowScene else { return }
         let window = UIWindow(windowScene: windowScene)
-        window.rootViewController = GameViewController(isHost: true)
+        let navigation = UINavigationController()
+        let home = UIHostingController(rootView: HomeView { [weak navigation] in
+            navigation?.pushViewController(GameViewController(isHost: true), animated: true)
+        })
+        navigation.setViewControllers([home], animated: false)
+        navigation.setNavigationBarHidden(true, animated: false)
+        window.rootViewController = navigation
         self.window = window
         window.makeKeyAndVisible()
     }
@@ -45,22 +52,27 @@ class TVSceneDelegate: UIResponder, UIWindowSceneDelegate {
 
 extension Notification.Name {
     static let displayChanged = Notification.Name("displayChanged")
+    static let gameSaveFailed = Notification.Name("gameSaveFailed")
 }
 
+@MainActor
 final class GameRuntime: NSObject, WKScriptMessageHandler, WKURLSchemeHandler {
-    static let shared = GameRuntime()
+    static let shared = GameRuntime(library: .shared)
 
     var displays: Set<String> = []
     private var visualDelay: Int {
         UserDefaults.standard.object(forKey: "visualDelay") as? Int ?? 200
     }
     private let context = JSContext()!
+    private let library: QuestionLibrary
     private let hosts = NSHashTable<WKWebView>.weakObjects()
     private let boards = NSHashTable<WKWebView>.weakObjects()
     private var timers: [Int: DispatchWorkItem] = [:]
     private var nextTimer = 0
+    private var activeGameID: UUID?
 
-    override init() {
+    init(library: QuestionLibrary) {
+        self.library = library
         super.init()
         context.exceptionHandler = { context, exception in
             context?.exception = exception
@@ -82,7 +94,10 @@ final class GameRuntime: NSObject, WKScriptMessageHandler, WKURLSchemeHandler {
             self?.timers.removeValue(forKey: id)?.cancel()
         }
         let broadcast: @convention(block) () -> Void = { [weak self] in
-            DispatchQueue.main.async { self?.sendStates() }
+            DispatchQueue.main.async {
+                self?.persistCurrentGame()
+                self?.sendStates()
+            }
         }
         context.setObject(schedule, forKeyedSubscript: "setTimeout" as NSString)
         context.setObject(cancel, forKeyedSubscript: "clearTimeout" as NSString)
@@ -109,6 +124,70 @@ final class GameRuntime: NSObject, WKScriptMessageHandler, WKURLSchemeHandler {
         return value
     }
 
+    func startGame(main: QuestionSet, fast: QuestionSet, name: String) throws {
+        try main.validate()
+        try fast.validate()
+        guard main.kind == .main, fast.kind == .fast else { throw LibraryError.message("Choose a main game and a Fast Money set.") }
+        context.setObject(try jsonObject(main.questions), forKeyedSubscript: "newMainQuestions" as NSString)
+        context.setObject(try jsonObject(fast.fastRounds), forKeyedSubscript: "newFastRounds" as NSString)
+        context.setObject(main.name, forKeyedSubscript: "newSetName" as NSString)
+        activeGameID = nil
+        context.exception = nil
+        context.evaluateScript("iosGame.startGame(newMainQuestions, newFastRounds, newSetName)")
+        if let exception = context.exception { throw LibraryError.message(exception.toString()) }
+        let game = SavedGame(name: name, mainSetName: main.name, fastSetName: fast.name, state: try gameState())
+        try library.saveGame(game)
+        activeGameID = game.id
+    }
+
+    func resumeGame(_ game: SavedGame) throws {
+        let saved = try JSONSerialization.jsonObject(with: game.state)
+        context.setObject(saved, forKeyedSubscript: "savedGame" as NSString)
+        context.exception = nil
+        context.evaluateScript("iosGame.restoreGame(savedGame)")
+        if let exception = context.exception { throw LibraryError.message(exception.toString()) }
+        activeGameID = game.id
+    }
+
+    private func jsonObject<T: Encodable>(_ value: T) throws -> Any {
+        try JSONSerialization.jsonObject(with: JSONEncoder().encode(value))
+    }
+
+    private func gameState() throws -> Data {
+        guard let json = context.evaluateScript("JSON.stringify(iosGame.exportGame())")?.toString(), let data = json.data(using: .utf8) else {
+            throw LibraryError.message("Could not save this game.")
+        }
+        return data
+    }
+
+    func performAction(_ action: Any) throws {
+        guard JSONSerialization.isValidJSONObject(action),
+              let data = try? JSONSerialization.data(withJSONObject: action),
+              let json = String(data: data, encoding: .utf8) else {
+            throw LibraryError.message("Invalid game action.")
+        }
+        context.exception = nil
+        context.evaluateScript("iosGame.applyAction(\(json)); iosGame.broadcast();")
+        if let exception = context.exception { throw LibraryError.message(exception.toString()) }
+        persistCurrentGame()
+    }
+
+    private func persistCurrentGame() {
+        guard let activeGameID, var game = library.data.games.first(where: { $0.id == activeGameID }) else { return }
+        do {
+            let state = try gameState()
+            guard state != game.state else { return }
+            game.state = state
+            game.updatedAt = Date()
+            try library.saveGame(game)
+            if library.errorMessage?.hasPrefix("Could not save game progress:") == true { library.errorMessage = nil }
+        } catch {
+            let message = "Could not save game progress: \(error.localizedDescription)"
+            if library.errorMessage == nil { NotificationCenter.default.post(name: .gameSaveFailed, object: message) }
+            library.errorMessage = message
+        }
+    }
+
     func makeWebView(isHost: Bool) -> WKWebView {
         let configuration = WKWebViewConfiguration()
         configuration.setURLSchemeHandler(self, forURLScheme: "feud")
@@ -119,7 +198,8 @@ final class GameRuntime: NSObject, WKScriptMessageHandler, WKURLSchemeHandler {
         let webView = WKWebView(frame: .zero, configuration: configuration)
         if !isHost { webView.scrollView.contentInsetAdjustmentBehavior = .never }
         if isHost { hosts.add(webView) } else { boards.add(webView) }
-        let address = isHost ? "feud://game/host" : "feud://game/"
+        let fastMoney = context.evaluateScript("iosGame.snapshot(true).view === 'fast-money'")?.toBool() == true
+        let address = isHost ? (fastMoney ? "feud://game/fast-money/host" : "feud://game/host") : "feud://game/"
         webView.load(URLRequest(url: URL(string: address)!))
         return webView
     }
@@ -141,12 +221,8 @@ final class GameRuntime: NSObject, WKScriptMessageHandler, WKURLSchemeHandler {
         var error: String?
         if !hosts.contains(webView) {
             error = "Only the host can control the game."
-        } else if let action = body["action"], JSONSerialization.isValidJSONObject(action),
-                  let data = try? JSONSerialization.data(withJSONObject: action),
-                  let json = String(data: data, encoding: .utf8) {
-            context.exception = nil
-            context.evaluateScript("iosGame.applyAction(\(json)); iosGame.broadcast();")
-            error = context.exception?.toString()
+        } else if let action = body["action"] {
+            do { try performAction(action) } catch let failure { error = failure.localizedDescription }
         } else {
             error = "Invalid game action."
         }
@@ -231,6 +307,7 @@ final class GameViewController: UIViewController, WKUIDelegate {
                 webView.topAnchor.constraint(equalTo: statusLabel.bottomAnchor)
             ])
             NotificationCenter.default.addObserver(self, selector: #selector(updateStatus), name: .displayChanged, object: nil)
+            NotificationCenter.default.addObserver(self, selector: #selector(showSaveError(_:)), name: .gameSaveFailed, object: nil)
             updateStatus()
         } else {
             webView.topAnchor.constraint(equalTo: view.topAnchor).isActive = true
@@ -242,8 +319,37 @@ final class GameViewController: UIViewController, WKUIDelegate {
         ])
     }
 
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        if isHost {
+            title = "Host"
+            let appearance = UINavigationBarAppearance()
+            appearance.configureWithOpaqueBackground()
+            appearance.backgroundColor = UIColor(red: 0.06, green: 0.18, blue: 0.16, alpha: 1)
+            appearance.titleTextAttributes = [.foregroundColor: UIColor.white]
+            navigationController?.navigationBar.standardAppearance = appearance
+            navigationController?.navigationBar.scrollEdgeAppearance = appearance
+            navigationController?.navigationBar.tintColor = .white
+            navigationController?.navigationBar.barStyle = .black
+            navigationController?.setNavigationBarHidden(false, animated: animated)
+        }
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        if isHost { navigationController?.setNavigationBarHidden(true, animated: animated) }
+    }
+
     @objc private func updateStatus() {
         statusLabel.text = GameRuntime.shared.displays.isEmpty ? "No TV connected" : "TV board connected"
+    }
+
+    @objc private func showSaveError(_ notification: Notification) {
+        guard isViewLoaded, view.window != nil, presentedViewController == nil,
+              let message = notification.object as? String else { return }
+        let alert = UIAlertController(title: "Game Not Saved", message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        present(alert, animated: true)
     }
 
     func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {

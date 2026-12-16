@@ -46,6 +46,53 @@ function publicState() {
   };
 }
 
+function exportState() {
+  return { rounds, roundPlayers, roundHidden, roundIndex: state.roundIndex, timer: state.timer };
+}
+
+function stopTimer() {
+  clearTimeout(timerHandle);
+}
+
+function restoreState(saved, onTimerEnd = () => {}) {
+  if (!saved || !Number.isInteger(saved.roundIndex) || saved.roundIndex < 0 || saved.roundIndex >= rounds.length ||
+      !Array.isArray(saved.roundPlayers) || saved.roundPlayers.length !== rounds.length ||
+      !Array.isArray(saved.roundHidden) || saved.roundHidden.length !== rounds.length || !saved.timer ||
+      saved.roundHidden.some(hidden => typeof hidden !== 'boolean') ||
+      saved.roundPlayers.some(players => !Array.isArray(players) || players.length !== 2 || players.some(player =>
+        !Array.isArray(player) || player.length !== 5 || player.some(answer => !answer || typeof answer.text !== 'string' || answer.text.length > 100 ||
+          !Number.isInteger(answer.points) || answer.points < 0 || answer.points > 100 ||
+          typeof answer.answerRevealed !== 'boolean' || typeof answer.pointsRevealed !== 'boolean')
+      )) ||
+      typeof saved.timer.visible !== 'boolean' || typeof saved.timer.running !== 'boolean' || typeof saved.timer.started !== 'boolean' ||
+      ![0, 20, 25].includes(saved.timer.duration) || !Number.isFinite(saved.timer.endsAt) || saved.timer.endsAt < 0 ||
+      (saved.timer.running && (!saved.timer.visible || !saved.timer.started))) {
+    throw new Error('Invalid saved Fast Money game.');
+  }
+  clearTimeout(timerHandle);
+  saved.roundPlayers.forEach((players, index) => { roundPlayers[index] = players; });
+  saved.roundHidden.forEach((hidden, index) => { roundHidden[index] = hidden; });
+  state.roundIndex = saved.roundIndex;
+  state.questions = rounds[state.roundIndex].questions;
+  state.roundTitle = rounds[state.roundIndex].title || '';
+  state.players = roundPlayers[state.roundIndex];
+  state.playerOneHidden = roundHidden[state.roundIndex];
+  state.timer = { ...saved.timer };
+  state.sound = null;
+  state.soundAt = 0;
+  if (state.timer.running) {
+    const remaining = state.timer.endsAt - Date.now();
+    if (remaining <= 0) state.timer.running = false;
+    else timerHandle = setTimeout(() => {
+      state.timer.running = false;
+      state.sound = 'buzzer';
+      state.soundId++;
+      state.soundAt = Date.now();
+      onTimerEnd();
+    }, remaining);
+  }
+}
+
 function applyAction(action, onTimerEnd = () => {}) {
   if (action.type === 'fastPlayIntro') {
     state.sound = 'intro';
@@ -130,7 +177,7 @@ function applyAction(action, onTimerEnd = () => {}) {
   }
 }
 
-return { state, publicState, timerState, applyAction };
+return { state, publicState, timerState, applyAction, exportState, restoreState, stopTimer };
 }
 
 if (typeof module !== 'undefined' && module.exports) {

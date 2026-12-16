@@ -5,7 +5,7 @@ const path = isNode ? require('node:path') : null;
 const os = isNode ? require('node:os') : null;
 const crypto = isNode ? require('node:crypto') : null;
 const QRCode = isNode ? require('qrcode') : null;
-const fastMoney = isNode ? require('./fast-money') : createFastMoney(globalThis.fastMoneyQuestions);
+let fastMoney = isNode ? require('./fast-money') : createFastMoney(globalThis.fastMoneyQuestions);
 
 const hostKey = isNode ? crypto.randomBytes(9).toString('base64url') : '';
 const clients = new Set();
@@ -98,6 +98,48 @@ function sendState(client) {
 function broadcast() {
   for (const client of clients) sendState(client);
   if (!isNode) globalThis.iosBroadcast();
+}
+
+function exportGame() {
+  return { ...state, fastMoney: fastMoney.exportState() };
+}
+
+function startGame(rounds, fastRounds, fileName) {
+  const validatedRounds = validateRounds(rounds);
+  const nextFastMoney = createFastMoney(fastRounds);
+  fastMoney.stopTimer();
+  fastMoney = nextFastMoney;
+  Object.assign(state, {
+    view: 'main', rounds: validatedRounds, roundIndex: 0, revealed: [], strikes: 0,
+    scores: [0, 0], teamNames: ['Team Holly', 'Team Jolly'], awarded: false,
+    multiplier: 1, fileName, boardVersion: state.boardVersion + 1,
+    soundId: state.soundId, sound: null, soundAt: 0,
+    strikeId: state.strikeId, strikeAt: 0, strikeDisplayCount: 0,
+    fastMoney: fastMoney.state
+  });
+  broadcast();
+}
+
+function restoreGame(saved) {
+  if (!saved || !saved.fastMoney || !Number.isInteger(saved.roundIndex) || !Array.isArray(saved.rounds) ||
+      saved.roundIndex < 0 || saved.roundIndex >= saved.rounds.length || !Array.isArray(saved.revealed) ||
+      saved.revealed.some(index => !Number.isInteger(index) || index < 0 || index >= saved.rounds[saved.roundIndex]?.answers?.length) ||
+      new Set(saved.revealed).size !== saved.revealed.length ||
+      !Array.isArray(saved.scores) || saved.scores.length !== 2 || saved.scores.some(score => !Number.isSafeInteger(score) || score < 0) ||
+      !Array.isArray(saved.teamNames) || saved.teamNames.length !== 2 || saved.teamNames.some(name => typeof name !== 'string' || name.length > 20) ||
+      !['main', 'fast-money'].includes(saved.view) || !Number.isInteger(saved.strikes) || saved.strikes < 0 || saved.strikes > 3 ||
+      typeof saved.awarded !== 'boolean' || ![1, 2, 3].includes(saved.multiplier) || typeof saved.fileName !== 'string' ||
+      !Number.isSafeInteger(saved.soundId) || !Number.isSafeInteger(saved.strikeId)) {
+    throw new Error('Invalid saved game.');
+  }
+  validateRounds(saved.rounds);
+  const nextFastMoney = createFastMoney(saved.fastMoney.rounds);
+  nextFastMoney.restoreState(saved.fastMoney, broadcast);
+  fastMoney.stopTimer();
+  fastMoney = nextFastMoney;
+  const boardVersion = state.boardVersion + 1;
+  Object.assign(state, saved, { boardVersion, sound: null, soundAt: 0, strikeAt: 0, fastMoney: fastMoney.state });
+  broadcast();
 }
 
 function hostAddresses(game = '') {
@@ -287,5 +329,5 @@ server.listen(Number(process.env.PORT) || 0, '0.0.0.0', () => {
   for (const address of hostAddresses()) console.log(`Host on your phone: ${address}`);
 });
 } else {
-  globalThis.iosGame = { snapshot, applyAction, broadcast };
+  globalThis.iosGame = { snapshot, applyAction, broadcast, exportGame, startGame, restoreGame };
 }

@@ -53,7 +53,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     const style = document.createElement('style');
     style.textContent = `
-      .phone-link, #fullscreen, #tv-fullscreen, #tv-link, #show-qr, #toggle-sound, #sound-toggle { display: none !important; }
+      .phone-link, .load-group, #fullscreen, #tv-fullscreen, #tv-link, #show-qr, #toggle-sound, #sound-toggle { display: none !important; }
       @media (orientation: landscape) {
         [data-view="board"] { overflow: clip; }
         [data-view="board"] body { overflow: hidden; }

@@ -9,6 +9,44 @@ const jsQR = require('jsqr');
 const { PNG } = require('pngjs');
 const fastMoney = require('./fast-money');
 
+test('Fast Money saved games restore answers across rounds and a running timer', () => {
+  const callbacks = new Map();
+  let nextTimer = 0;
+  const context = vm.createContext({
+    setTimeout: callback => { callbacks.set(++nextTimer, callback); return nextTimer; },
+    clearTimeout: id => callbacks.delete(id)
+  });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, 'fast-money.js'), 'utf8'), context);
+  const rounds = JSON.parse(fs.readFileSync(path.join(__dirname, 'questions', 'fast-money.txt')));
+  const first = context.createFastMoney(rounds);
+  first.applyAction({ type: 'fastSetText', player: 0, index: 0, text: 'Christmas' });
+  first.applyAction({ type: 'fastRevealAnswer', player: 0, index: 0 });
+  first.applyAction({ type: 'fastSetPlayerOneHidden', hidden: true });
+  first.applyAction({ type: 'fastRound', index: 1 });
+  first.applyAction({ type: 'fastSetText', player: 1, index: 0, text: 'Candles' });
+  first.applyAction({ type: 'fastTimerReveal', seconds: 20 });
+  first.applyAction({ type: 'fastTimerStart' });
+  const saved = JSON.parse(JSON.stringify(first.exportState()));
+  const restored = context.createFastMoney(saved.rounds);
+  let broadcasts = 0;
+  restored.restoreState(saved, () => broadcasts++);
+  assert.equal(restored.state.roundIndex, 1);
+  assert.equal(restored.state.players[1][0].text, 'Candles');
+  assert.equal(restored.state.timer.running, true);
+  callbacks.get(nextTimer)();
+  assert.equal(restored.state.timer.running, false);
+  assert.equal(broadcasts, 1);
+  restored.applyAction({ type: 'fastRound', index: 0 });
+  assert.equal(restored.state.players[0][0].text, 'Christmas');
+  assert.equal(restored.state.players[0][0].answerRevealed, true);
+  assert.equal(restored.state.playerOneHidden, true);
+  saved.timer.endsAt = Date.now() - 1;
+  restored.restoreState(saved);
+  assert.equal(restored.state.timer.running, false);
+  saved.roundPlayers[0][0][0] = null;
+  assert.throws(() => restored.restoreState(saved), /Invalid saved Fast Money game/);
+});
+
 test('embedded game shares rules, hides answers, and broadcasts Fast Money timer completion', () => {
   const callbacks = new Map();
   let nextTimer = 0;
@@ -40,6 +78,17 @@ test('embedded game shares rules, hides answers, and broadcasts Fast Money timer
   assert.equal(game.snapshot(false).fastMoney.sound, 'buzzer');
   assert.equal(broadcasts, 1);
   assert.throws(() => game.applyAction({ type: 'round', index: -1 }), /Invalid round/);
+  const saved = JSON.parse(JSON.stringify(game.exportGame()));
+  game.startGame(context.mainQuestions, context.fastMoneyQuestions, 'New game');
+  assert.equal(game.snapshot(true).scores[0], 0);
+  assert.equal(game.snapshot(true).fastMoney.players[0][0].text, '');
+  game.restoreGame(saved);
+  assert.equal(game.snapshot(true).scores[0], 46);
+  assert.equal(game.snapshot(false).answers[0].text, 'Carrot (nose)');
+  assert.equal(game.snapshot(true).fastMoney.players[0][0].text, 'Christmas');
+  saved.scores = [-1, 0];
+  assert.throws(() => game.restoreGame(saved), /Invalid saved game/);
+  assert.equal(game.snapshot(true).scores[0], 46);
 });
 
 test('Fast Money timer reveals, counts down, buzzes once, and cancels on reset', testContext => {

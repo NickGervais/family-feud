@@ -7,6 +7,88 @@ final class GameBridgeTests: XCTestCase {
     private var host: WKWebView!
     private var board: WKWebView!
 
+    @MainActor
+    func testQuestionLibraryParsesAndPersistsSets() async throws {
+        let questions = try QuestionListParser.parse("1. Name something on a snowman.\n- Carrot (46 points)\n- Hat - 28%\n\n**Question:** Name a color.\n\u{2022} Red: 50 pts")
+        XCTAssertEqual(questions.count, 2)
+        XCTAssertEqual(questions[0].answers, [QuestionAnswer(text: "Carrot", points: 46), QuestionAnswer(text: "Hat", points: 28)])
+        XCTAssertEqual(questions[1].answers[0].points, 50)
+        XCTAssertThrowsError(try QuestionListParser.parse("Question?\n- Answer without points"))
+        XCTAssertEqual(try QuestionListParser.parse("- Name a color?\n  - Red - 50").first?.question, "Name a color?")
+        let fileURL = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathComponent("library.json")
+        defer { try? FileManager.default.removeItem(at: fileURL.deletingLastPathComponent()) }
+        let library = QuestionLibrary(fileURL: fileURL, defaults: LibraryData(sets: []))
+        let set = QuestionSet(name: "My Game", kind: .main, questions: questions)
+        try library.saveSet(set)
+        let reopened = QuestionLibrary(fileURL: fileURL, defaults: LibraryData(sets: []))
+        XCTAssertEqual(reopened.data.sets.first?.questions, questions)
+        XCTAssertEqual(reopened.data.sets.first?.name, "My Game")
+        XCTAssertThrowsError(try QuestionSet(name: "Fast", kind: .fast, fastRounds: [FastRound(title: nil, questions: questions)]).validate())
+        let archive = try JSONEncoder().encode(SetArchive(sets: [set]))
+        let imported = try QuestionSetExchange.decode(archive, kind: .fast, name: "Imported")
+        XCTAssertEqual(imported.first?.questions, questions)
+        XCTAssertNotEqual(imported.first?.id, set.id)
+        let mainData = try Data(contentsOf: XCTUnwrap(Bundle.main.url(forResource: "2026-12-12", withExtension: "txt")))
+        XCTAssertEqual(try QuestionSetExchange.decode(mainData, kind: .main, name: "Main").first?.questions.count, 29)
+        let fastData = try Data(contentsOf: XCTUnwrap(Bundle.main.url(forResource: "fast-money", withExtension: "txt")))
+        XCTAssertEqual(try QuestionSetExchange.decode(fastData, kind: .fast, name: "Fast").first?.fastRounds.count, 3)
+        let flatRound = Array(repeating: questions[0], count: 5)
+        let nestedData = try JSONEncoder().encode([flatRound])
+        XCTAssertEqual(try QuestionSetExchange.decode(nestedData, kind: .fast, name: "Fast").first?.fastRounds[0].questions, flatRound)
+        XCTAssertThrowsError(try QuestionSetExchange.decode(Data("{}".utf8), kind: .main, name: "Invalid"))
+        let corrupt = Data("invalid saved data".utf8)
+        try corrupt.write(to: fileURL)
+        let protected = QuestionLibrary(fileURL: fileURL, defaults: LibraryData(sets: []))
+        XCTAssertNotNil(protected.errorMessage)
+        XCTAssertThrowsError(try protected.saveSet(set))
+        XCTAssertEqual(try Data(contentsOf: fileURL), corrupt)
+    }
+
+    @MainActor
+    func testSavedGamesResumeIndependentlyAfterReload() async throws {
+        let fileURL = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathComponent("library.json")
+        defer { try? FileManager.default.removeItem(at: fileURL.deletingLastPathComponent()) }
+        let library = QuestionLibrary(fileURL: fileURL, defaults: LibraryData(sets: []))
+        let question = GameQuestion(question: "Question?", answers: [QuestionAnswer(text: "Answer", points: 42)])
+        var main = QuestionSet(name: "Main", kind: .main, questions: [question])
+        let fast = QuestionSet(name: "Fast", kind: .fast, fastRounds: [FastRound(title: "Round", questions: Array(repeating: question, count: 5))])
+        try library.saveSet(main)
+        try library.saveSet(fast)
+        let runtime = GameRuntime(library: library)
+        try runtime.startGame(main: main, fast: fast, name: "First")
+        try runtime.performAction(["type": "reveal", "index": 0])
+        try runtime.performAction(["type": "award", "team": 0])
+        try runtime.performAction(["type": "fastSetText", "player": 0, "index": 0, "text": "First answer"])
+        try runtime.performAction(["type": "fastRevealAnswer", "player": 0, "index": 0])
+        main.questions[0].answers[0].text = "Edited later"
+        try library.saveSet(main)
+        try runtime.startGame(main: main, fast: fast, name: "Second")
+        try runtime.performAction(["type": "strike"])
+
+        let reloaded = QuestionLibrary(fileURL: fileURL, defaults: LibraryData(sets: []))
+        XCTAssertEqual(reloaded.data.games.count, 2)
+        let first = try XCTUnwrap(reloaded.data.games.first { $0.name == "First" })
+        let resumed = GameRuntime(library: reloaded)
+        try resumed.resumeGame(first)
+        try resumed.performAction(["type": "strike"])
+        let restored = try XCTUnwrap(reloaded.data.games.first { $0.id == first.id })
+        let saved = try XCTUnwrap(JSONSerialization.jsonObject(with: restored.state) as? [String: Any])
+        let rounds = try XCTUnwrap(saved["rounds"] as? [[String: Any]])
+        let answers = try XCTUnwrap(rounds[0]["answers"] as? [[String: Any]])
+        XCTAssertEqual(answers[0]["text"] as? String, "Answer")
+        XCTAssertEqual(saved["scores"] as? [Int], [42, 0])
+        XCTAssertEqual(saved["revealed"] as? [Int], [0])
+        XCTAssertEqual(saved["strikes"] as? Int, 1)
+        let fastState = try XCTUnwrap(saved["fastMoney"] as? [String: Any])
+        let players = try XCTUnwrap(fastState["roundPlayers"] as? [[[[String: Any]]]])
+        XCTAssertEqual(players[0][0][0]["text"] as? String, "First answer")
+        XCTAssertEqual(players[0][0][0]["answerRevealed"] as? Bool, true)
+        let second = try XCTUnwrap(reloaded.data.games.first { $0.name == "Second" })
+        let secondState = try XCTUnwrap(JSONSerialization.jsonObject(with: second.state) as? [String: Any])
+        XCTAssertEqual(secondState["scores"] as? [Int], [0, 0])
+        XCTAssertEqual(secondState["strikes"] as? Int, 1)
+    }
+
     override func setUp() {
         super.setUp()
         guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first(where: { $0.session.role == .windowApplication }) else {
@@ -17,8 +99,10 @@ final class GameBridgeTests: XCTestCase {
         window.frame = CGRect(x: 0, y: 0, width: 960, height: 540)
         let controller = UIViewController()
         window.rootViewController = controller
-        host = GameRuntime.shared.makeWebView(isHost: true)
-        board = GameRuntime.shared.makeWebView(isHost: false)
+        MainActor.assumeIsolated {
+            host = GameRuntime.shared.makeWebView(isHost: true)
+            board = GameRuntime.shared.makeWebView(isHost: false)
+        }
         host.frame = controller.view.bounds
         board.frame = CGRect(x: 0, y: 0, width: 960, height: 540)
         controller.view.addSubview(host)
