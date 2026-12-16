@@ -1,0 +1,29 @@
+name: FamilyFeudPrototype
+options:
+  deploymentTarget:
+    iOS: "16.4"
+targets:
+  FamilyFeudPrototype:
+    type: application
+    platform: iOS
+    sources:
+      - FamilyFeudPrototype
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nickgervais.familyfeud.prototype
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        SWIFT_VERSION: "5.0"
+    info:
+      path: FamilyFeudPrototype/Info.plist
+      properties:
+        CFBundleDisplayName: Feud Display Test
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: true
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Phone
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).PhoneSceneDelegate
+            UIWindowSceneSessionRoleExternalDisplayNonInteractive:
+              - UISceneConfigurationName: TV
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).TVSceneDelegate

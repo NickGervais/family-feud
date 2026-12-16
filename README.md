@@ -16,3 +16,7 @@ Click the small QR icon at the top right of the TV board and scan it with your p
 The host can load a question file in the format shown in `questions.txt`. The game stays in memory while the server is running; restarting it resets the game and creates a new host link. Press Ctrl-C in the terminal to stop it.
 
 Run the server checks with `node --test test-server.js`.
+
+## iPhone display prototype
+
+The separate-display experiment is in [ios/README.md](ios/README.md). It is a small prototype, not yet the full game.
