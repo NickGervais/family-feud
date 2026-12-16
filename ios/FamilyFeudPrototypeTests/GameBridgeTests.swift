@@ -135,6 +135,8 @@ final class GameBridgeTests: XCTestCase {
 
         execute("document.querySelector('#fast-money-link').click()", in: host)
         waitFor("location.pathname === '/fast-money/host' && document.querySelectorAll('.player-panel').length === 2", in: host)
+        waitFor("document.querySelector('.player-panel .answer-row:last-of-type').nextElementSibling.id === 'player-one-visibility'", in: host)
+        waitFor("document.querySelectorAll('#player-one-visibility').length === 1", in: host)
         waitFor("document.querySelector('#tv-sync-delay').value === '200'", in: host)
         waitFor("location.pathname === '/fast-money' && document.querySelectorAll('.tv-row').length === 5", in: board)
         waitFor("document.querySelector('.board-frame').getBoundingClientRect().height >= innerHeight * 0.75", in: board)
@@ -152,6 +154,12 @@ final class GameBridgeTests: XCTestCase {
         execute("document.querySelector('.reveal-actions button').click()", in: host)
         waitFor("document.querySelector('.tv-answer').textContent === 'Christmas'", in: board)
         waitFor("window.fastPlayAt > 0 && window.fastVisibleAt - window.fastPlayAt >= 100", in: board)
+        execute("document.querySelector('#player-one-visibility').click()", in: host)
+        waitFor("document.querySelector('#player-one-visibility').getAttribute('aria-pressed') === 'true'", in: host)
+        waitFor("document.querySelector('.tv-answer').textContent === ''", in: board)
+        execute("document.querySelector('#player-one-visibility').click()", in: host)
+        waitFor("document.querySelector('#player-one-visibility').getAttribute('aria-pressed') === 'false'", in: host)
+        waitFor("document.querySelector('.tv-answer').textContent === 'Christmas'", in: board)
         for (width, height) in [(1280, 720), (1920, 1080), (3840, 2160)] {
             board.frame.size = CGSize(width: width, height: height)
             waitFor("innerWidth === \(width) && innerHeight === \(height)", in: board)

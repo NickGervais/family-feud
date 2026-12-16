@@ -78,14 +78,6 @@ function createHost(questions) {
     title.className = 'player-title';
     title.innerHTML = `<span class="player-number">0${player + 1}</span> Player ${player === 0 ? 'one' : 'two'}`;
     panel.append(title);
-    if (player === 0) {
-      const visibility = document.createElement('button');
-      visibility.type = 'button';
-      visibility.id = 'player-one-visibility';
-      visibility.className = 'visibility-button';
-      visibility.addEventListener('click', () => send({ type: 'fastSetPlayerOneHidden', hidden: !state.playerOneHidden }));
-      panel.append(visibility);
-    }
     questions.forEach((question, index) => {
       const row = document.createElement('div');
       row.className = 'answer-row';
@@ -144,6 +136,14 @@ function createHost(questions) {
       row.append(label, entry, actions);
       panel.append(row);
     });
+    if (player === 0) {
+      const visibility = document.createElement('button');
+      visibility.type = 'button';
+      visibility.id = 'player-one-visibility';
+      visibility.className = 'visibility-button';
+      visibility.addEventListener('click', () => send({ type: 'fastSetPlayerOneHidden', hidden: !state.playerOneHidden }));
+      panel.append(visibility);
+    }
     const soundtrack = document.createElement('button');
     soundtrack.type = 'button';
     soundtrack.className = 'soundtrack-button';
